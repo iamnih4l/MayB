@@ -206,6 +206,9 @@ export function App() {
     const data = await postJson("/api/config/update", { webcam_enabled: enabled });
     if (data) {
       setWebcamActive(Boolean(data.webcam_active));
+      if (data.frame) {
+        setFrame(data.frame);
+      }
     }
   };
 
@@ -334,7 +337,7 @@ export function App() {
 
         {activeTab === "stage" && (
           <section className="overflow-hidden rounded-xl border border-[#202938] shadow-2xl">
-            <Workstation3D frame={frame} cinemaMode={true} />
+            <Workstation3D frame={frame} cinemaMode={true} webcamActive={webcamActive} />
             <CinemaTransportBar
               health={health}
               frame={frame}

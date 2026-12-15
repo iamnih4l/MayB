@@ -7,6 +7,7 @@ import numpy as np
 from src.common.schemas import ObjectState, Pose3D, SceneState
 from src.perception.features import FEATURE_DIM, FEATURE_NAMES, TemporalWindowBuffer, extract_frame_features
 from src.perception.tracker import PerceptionEngine
+from src.perception.webcam_tracker import WebcamPerceptionSource
 from src.simulation.human_avatar import HumanAvatarModel
 
 
@@ -60,3 +61,39 @@ def test_perception_and_sliding_window_pipeline() -> None:
     feat, dists = extract_frame_features(human, scene)
     assert feat.shape == (FEATURE_DIM,)
     assert "blue_component" in dists
+
+
+def test_webcam_perception_projection_and_graceful_missing_camera() -> None:
+    class _StubLm:
+        def __init__(self, x: float, y: float, z: float, visibility: float = 0.9) -> None:
+            self.x = x
+            self.y = y
+            self.z = z
+            self.visibility = visibility
+
+    src = WebcamPerceptionSource(camera_index=99)
+    norm_lms = [_StubLm(0.5, 0.5, 0.0) for _ in range(33)]
+    norm_lms[0] = _StubLm(0.48, 0.25, -0.1, 0.95)
+    norm_lms[7] = _StubLm(0.54, 0.24, 0.0, 0.9)
+    norm_lms[8] = _StubLm(0.44, 0.24, 0.0, 0.9)
+    norm_lms[11] = _StubLm(0.62, 0.45, 0.0, 0.95)
+    norm_lms[12] = _StubLm(0.38, 0.45, 0.0, 0.95)
+    norm_lms[16] = _StubLm(0.34, 0.55, -0.35, 0.92)
+
+    world_lms = [_StubLm(0.0, 0.0, 0.0) for _ in range(33)]
+    world_lms[11] = _StubLm(0.18, 0.0, 0.0)
+    world_lms[12] = _StubLm(-0.18, 0.0, 0.0)
+    world_lms[16] = _StubLm(-0.22, 0.12, -0.45)
+
+    kps, ori, occ, conf = src._project_from_landmarks(norm_lms, world_lms)
+    assert set(kps.keys()) >= {"pelvis", "torso", "head", "right_wrist", "left_wrist"}
+    assert kps["right_wrist"][0] < kps["torso"][0]
+    assert kps["right_wrist"][2] >= 0.45
+    assert occ == []
+    assert conf > 0.8
+    assert -1.0 <= ori["gaze_x"] <= 1.0
+
+    fb = src._fallback_observation(timestamp=0.25)
+    assert fb["tracking_confidence"] < 0.35
+    assert src.start() is False
+    assert src.last_error is not None

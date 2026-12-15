@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Response, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -237,16 +237,34 @@ def create_app() -> FastAPI:
             if req.webcam_enabled is not None:
                 webcam_ok = runtime.orchestrator.set_webcam_mode(req.webcam_enabled)
                 if req.webcam_enabled and not webcam_ok:
-                    raise HTTPException(status_code=400, detail="Local webcam could not be opened or MediaPipe unavailable.")
+                    raise HTTPException(
+                        status_code=400,
+                        detail=runtime.orchestrator.webcam.last_error
+                        or "Local webcam could not be opened or MediaPipe unavailable.",
+                    )
+                frame = runtime.orchestrator.step(advance_sim=False)
+                runtime.latest_frame = frame
+        await runtime.broadcast({"type": "telemetry", "data": runtime.latest_frame.model_dump()})
         return {
             "active_model": runtime.orchestrator.predictor.model_name,
             "webcam_active": runtime.orchestrator.use_webcam,
+            "status": runtime.orchestrator.status,
+            "frame": runtime.latest_frame.model_dump(),
             "thresholds": {
                 "confidence_threshold": runtime.orchestrator.decision_engine.confidence_threshold,
                 "max_uncertainty_threshold": runtime.orchestrator.decision_engine.max_uncertainty_threshold,
                 "stability_ticks": runtime.orchestrator.decision_engine.stability_ticks,
             },
         }
+
+    @application.get("/api/webcam/preview")
+    async def get_webcam_preview() -> Response:
+        if not runtime.orchestrator.use_webcam:
+            return Response(status_code=204)
+        jpg = runtime.orchestrator.webcam.get_preview_jpeg()
+        if not jpg:
+            return Response(status_code=204)
+        return Response(content=jpg, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
 
     @application.get("/api/research/results")
     async def get_research_results() -> dict[str, Any]:

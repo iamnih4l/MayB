@@ -104,10 +104,24 @@ class AuraOrchestrator:
     def set_webcam_mode(self, enabled: bool) -> bool:
         if enabled:
             ok = self.webcam.start()
-            self.use_webcam = ok
-            return ok
+            if not ok:
+                self.use_webcam = False
+                return False
+            self.use_webcam = True
+            self.perception.reset()
+            self.window_buffer.reset()
+            self.decision_engine.reset()
+            self._traj_queue.clear()
+            self._planner_status = "idle"
+            self._prev_q_cmd_vel = np.zeros(7, dtype=np.float64)
+            self.sim.set_human_holding(None)
+            if not self.safety.estop_active:
+                self.status = "running"
+            return True
         self.webcam.stop()
         self.use_webcam = False
+        self.perception.reset()
+        self.window_buffer.reset()
         return True
 
     def reset_episode(
@@ -146,7 +160,7 @@ class AuraOrchestrator:
         self._prev_q_cmd_vel = np.zeros(7, dtype=np.float64)
         self.history.clear()
         self._episode_metrics = self._fresh_metrics()
-        self.status = "running" if auto_run else "idle"
+        self.status = "running" if (auto_run or self.use_webcam) else "idle"
 
         # Produce initial frame cleanly
         return self.step(advance_sim=True)
@@ -286,19 +300,20 @@ class AuraOrchestrator:
         scene_before = self.sim.get_scene_state()
 
         # 1. Obtain human observation (live webcam if enabled, else scenario engine)
-        raw_obs: dict[str, Any] | None = None
-        source = "simulation"
         if self.use_webcam:
             raw_obs = self.webcam.read_observation(self.sim.sim_time)
-            if raw_obs is not None:
-                source = "webcam"
-        if raw_obs is None:
+            if raw_obs is None:
+                raw_obs = self.webcam._fallback_observation(self.sim.sim_time)
+            source = "webcam"
+            self.sim.set_human_holding(None)
+            gt = None
+        else:
             raw_obs = self.scenario_engine.step(dt=self.dt)
             source = "simulation"
+            gt = self.scenario_engine.get_ground_truth()
 
         # Update MuJoCo human avatar mocap bodies & physical object coupling for human segments
         self.sim.update_human_mocap(raw_obs.get("keypoints", {}))
-        gt = self.scenario_engine.get_ground_truth()
         if gt is not None and self.scenario_engine.definition is not None and not self.use_webcam:
             seg = self.scenario_engine.definition.segments[
                 min(self.scenario_engine._segment_idx, len(self.scenario_engine.definition.segments) - 1)
@@ -365,7 +380,7 @@ class AuraOrchestrator:
             safety_status=safety_res,
             planner_status=self._planner_status,
             warmup_ready=warmup_ready,
-            allow_new_dispatch=not self.scenario_engine.is_completed,
+            allow_new_dispatch=True if self.use_webcam else (not self.scenario_engine.is_completed),
         )
 
         if advance_sim:
@@ -404,7 +419,7 @@ class AuraOrchestrator:
 
         # 6. Record strict post-hoc metrics against Ground Truth (never leaked upstream)
         self._update_metrics(prediction, decision, safety_res, gt)
-        if self.scenario_engine.is_completed and len(self._traj_queue) == 0 and self.status == "running":
+        if not self.use_webcam and self.scenario_engine.is_completed and len(self._traj_queue) == 0 and self.status == "running":
             if self.decision_engine.task_state in {RobotTaskState.IDLE, RobotTaskState.OBSERVING, RobotTaskState.RECOVERING}:
                 self.status = "completed"
 

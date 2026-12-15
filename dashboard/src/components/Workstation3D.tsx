@@ -9,6 +9,7 @@ type CameraPreset = "director" | "human" | "workbench" | "robot";
 interface Workstation3DProps {
   frame: TelemetryFrame | null;
   cinemaMode?: boolean;
+  webcamActive?: boolean;
 }
 
 const CAMERA_PRESETS: Record<
@@ -38,7 +39,11 @@ function updateCylinderBetween(
   mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), diff.normalize());
 }
 
-export const Workstation3D: React.FC<Workstation3DProps> = ({ frame, cinemaMode = true }) => {
+export const Workstation3D: React.FC<Workstation3DProps> = ({
+  frame,
+  cinemaMode = true,
+  webcamActive = false,
+}) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const frameRef = useRef<TelemetryFrame | null>(frame);
   frameRef.current = frame;
@@ -46,9 +51,46 @@ export const Workstation3D: React.FC<Workstation3DProps> = ({ frame, cinemaMode 
   const [preset, setPreset] = useState<CameraPreset>("director");
   const [showHud, setShowHud] = useState(true);
   const [showXray, setShowXray] = useState(false);
+  const [webcamPreviewUrl, setWebcamPreviewUrl] = useState<string | null>(null);
 
   const showXrayRef = useRef(showXray);
   showXrayRef.current = showXray;
+
+  const isWebcamLive = webcamActive || frame?.human?.source === "webcam";
+  useEffect(() => {
+    if (!isWebcamLive) {
+      setWebcamPreviewUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return null;
+      });
+      return;
+    }
+    let cancelled = false;
+    let activeUrl: string | null = null;
+    const pollPreview = async () => {
+      try {
+        const res = await fetch("/api/webcam/preview", { cache: "no-store" });
+        if (!cancelled && res.status === 200) {
+          const blob = await res.blob();
+          const nextUrl = URL.createObjectURL(blob);
+          if (activeUrl) URL.revokeObjectURL(activeUrl);
+          activeUrl = nextUrl;
+          setWebcamPreviewUrl(nextUrl);
+        }
+      } catch {
+        // Ignore transient poll error
+      }
+    };
+    void pollPreview();
+    const timer = window.setInterval(() => {
+      void pollPreview();
+    }, 110);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      if (activeUrl) URL.revokeObjectURL(activeUrl);
+    };
+  }, [isWebcamLive]);
 
   const camDesiredRef = useRef({
     theta: CAMERA_PRESETS.director.theta,
@@ -667,6 +709,26 @@ export const Workstation3D: React.FC<Workstation3DProps> = ({ frame, cinemaMode 
               {minDist.toFixed(2)}m
             </span>
           )}
+        </div>
+      )}
+
+      {/* Optional In-Memory Live Webcam PiP Monitor */}
+      {isWebcamLive && (
+        <div className="absolute bottom-16 right-3.5 z-20 w-44 overflow-hidden rounded-lg border border-sky-500/45 bg-[#080c12]/90 shadow-2xl backdrop-blur-md">
+          {webcamPreviewUrl ? (
+            <img src={webcamPreviewUrl} alt="Live local webcam pose" className="block h-32 w-full object-cover" />
+          ) : (
+            <div className="flex h-32 items-center justify-center px-2 text-center font-mono text-[10px] text-sky-300">
+              Initializing local webcam...
+            </div>
+          )}
+          <div className="flex items-center justify-between border-t border-white/10 px-2 py-1 font-mono text-[10px] text-slate-300">
+            <span className="flex items-center gap-1 text-emerald-300">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+              LOCAL CAM
+            </span>
+            <span>{frame ? `${Math.round(frame.human.tracking_confidence * 100)}%` : "--"}</span>
+          </div>
         </div>
       )}
 
