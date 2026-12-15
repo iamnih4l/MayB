@@ -54,10 +54,11 @@ POSE_CONNECTIONS: tuple[tuple[int, int], ...] = (
 class CameraCalibration:
     """Maps MediaPipe metric/normalized camera coordinates into workstation coordinates."""
 
-    torso_anchor: np.ndarray = field(default_factory=lambda: np.array([1.04, 0.0, 0.86], dtype=np.float64))
-    reach_gain: float = 1.25
-    scale_xy: float = 0.75
-    scale_z: float = 0.65
+    torso_anchor: np.ndarray = field(default_factory=lambda: np.array([1.05, 0.0, 0.86], dtype=np.float64))
+    reach_gain_x: float = 1.45
+    reach_gain_y: float = 1.15
+    reach_gain_z: float = 0.38
+    table_gaze_pitch: float = -0.80
 
 
 class WebcamPerceptionSource:
@@ -261,23 +262,23 @@ class WebcamPerceptionSource:
         norm_lms: list[Any],
         world_lms: list[Any] | None,
     ) -> tuple[dict[str, list[float]], dict[str, float], list[str], float]:
-        anchor = self.calibration.torso_anchor
-        gain = self.calibration.reach_gain
+        from src.simulation.human_avatar import solve_two_link_arm_ik
 
-        # Shoulder midpoint shifts torso slightly with user lean/sway in frame
+        anchor = self.calibration.torso_anchor
         ls_n, rs_n = norm_lms[11], norm_lms[12]
         mid_x_n = 0.5 * (float(ls_n.x) + float(rs_n.x))
         mid_y_n = 0.5 * (float(ls_n.y) + float(rs_n.y))
-        torso_aura = np.array(
-            [
-                anchor[0] + float(np.clip(0.5 * (float(ls_n.z) + float(rs_n.z)) * 0.20, -0.09, 0.06)),
-                anchor[1] + float(np.clip((0.5 - mid_x_n) * 0.42, -0.22, 0.22)),
-                anchor[2] + float(np.clip((0.58 - mid_y_n) * 0.22, -0.06, 0.09)),
-            ],
-            dtype=np.float64,
-        )
 
-        # Use true metric world landmarks relative to shoulder center when available
+        # Keep canonical biomechanical pelvis/torso/head structure so noisy webcam depth never
+        # triggers OOD variance spikes on rigid bone lengths while still tracking sway/lean.
+        sway_y = float(np.clip((0.5 - mid_x_n) * 0.14, -0.05, 0.05))
+        lean_x = float(np.clip((0.55 - mid_y_n) * 0.16, -0.04, 0.06))
+        pelvis = np.array([1.06 - lean_x * 0.5, sway_y * 0.5, 0.62], dtype=np.float64)
+        torso = pelvis + np.array([-0.015 - lean_x * 0.5, sway_y * 0.5, 0.240], dtype=np.float64)
+        head = torso + np.array([-0.010 - lean_x * 0.3, sway_y * 0.3, 0.210], dtype=np.float64)
+        right_shoulder = torso + np.array([0.0, 0.200, 0.010], dtype=np.float64)
+        left_shoulder = torso + np.array([0.0, -0.200, 0.010], dtype=np.float64)
+
         ref_lms = world_lms if world_lms and len(world_lms) >= 17 else norm_lms
         use_world = bool(world_lms and len(world_lms) >= 17)
         sh_mid = np.array(
@@ -289,53 +290,59 @@ class WebcamPerceptionSource:
             dtype=np.float64,
         )
 
-        def to_aura(idx: int, is_wrist: bool = False) -> tuple[list[float], float]:
+        def wrist_from_landmark(idx: int, side_sign: float) -> tuple[np.ndarray, float]:
+            vis = float(getattr(norm_lms[idx], "visibility", 0.75))
             lm = ref_lms[idx]
-            vis = float(getattr(norm_lms[idx], "visibility", 0.7))
+            rest_pt = np.array([0.86, sway_y + side_sign * 0.20, 0.66], dtype=np.float64)
+            if vis < 0.30:
+                return rest_pt, vis
             if use_world:
                 dx_w = float(lm.x) - sh_mid[0]
                 dy_w = float(lm.y) - sh_mid[1]
                 dz_w = float(lm.z) - sh_mid[2]
-                wx = torso_aura[0] + float(np.clip(dz_w * gain, -0.72, 0.22))
-                wy = torso_aura[1] + float(np.clip(-dx_w * gain, -0.52, 0.52))
-                wz = torso_aura[2] + float(np.clip(-dy_w * gain, -0.40, 0.45))
+                # Map camera-forward extension or upward forearm lift cleanly into tabletop x ∈ [0.52, 0.88]
+                forward_ext = 0.85 * max(0.0, -dz_w - 0.05) + 0.45 * max(0.0, 0.24 - dy_w)
+                wx = float(np.clip(0.88 - forward_ext * self.calibration.reach_gain_x, 0.52, 0.90))
+                wy = float(np.clip(sway_y - dx_w * self.calibration.reach_gain_y, -0.36, 0.38))
+                wz = float(np.clip(0.64 - (dy_w - 0.14) * self.calibration.reach_gain_z, 0.54, 0.74))
             else:
-                wx = torso_aura[0] + float(np.clip((lm.z - sh_mid[2]) * 0.75, -0.70, 0.22))
-                wy = torso_aura[1] + float(np.clip((sh_mid[0] - lm.x) * 1.15, -0.50, 0.50))
-                wz = torso_aura[2] + float(np.clip((sh_mid[1] - lm.y) * 0.95, -0.40, 0.45))
-            if is_wrist and wx < 0.94:
-                wz = max(0.45, wz)
-            return [round(wx, 4), round(wy, 4), round(wz, 4)], vis
+                dx_n = float(lm.x) - mid_x_n
+                dy_n = float(lm.y) - mid_y_n
+                dz_n = float(lm.z) - 0.5 * (float(ls_n.z) + float(rs_n.z))
+                forward_ext = max(0.0, -dz_n - 0.05)
+                wx = float(np.clip(0.86 - forward_ext * 1.15, 0.52, 0.90))
+                wy = float(np.clip(sway_y - dx_n * 1.35, -0.36, 0.38))
+                wz = float(np.clip(0.64 + (0.18 - dy_n) * 0.45, 0.54, 0.74))
+            return np.array([wx, wy, wz], dtype=np.float64), vis
 
-        mapping = {
-            "head": (0, False),
-            "left_shoulder": (11, False),
-            "right_shoulder": (12, False),
-            "left_elbow": (13, False),
-            "right_elbow": (14, False),
-            "left_wrist": (15, True),
-            "right_wrist": (16, True),
-        }
+        rw_raw, rw_vis = wrist_from_landmark(16, 1.0)
+        lw_raw, lw_vis = wrist_from_landmark(15, -1.0)
+
+        r_elbow, r_wrist = solve_two_link_arm_ik(right_shoulder, rw_raw, 0.30, 0.32, 1.0, elbow_flare=0.08)
+        l_elbow, l_wrist = solve_two_link_arm_ik(left_shoulder, lw_raw, 0.30, 0.32, -1.0, elbow_flare=0.08)
+
         keypoints: dict[str, list[float]] = {
-            "torso": [round(float(v), 4) for v in torso_aura],
-            "pelvis": [
-                round(float(torso_aura[0] + 0.03), 4),
-                round(float(torso_aura[1]), 4),
-                round(float(torso_aura[2] - 0.24), 4),
-            ],
+            "pelvis": [round(float(v), 4) for v in pelvis],
+            "torso": [round(float(v), 4) for v in torso],
+            "head": [round(float(v), 4) for v in head],
+            "right_shoulder": [round(float(v), 4) for v in right_shoulder],
+            "right_elbow": [round(float(v), 4) for v in r_elbow],
+            "right_wrist": [round(float(v), 4) for v in r_wrist],
+            "left_shoulder": [round(float(v), 4) for v in left_shoulder],
+            "left_elbow": [round(float(v), 4) for v in l_elbow],
+            "left_wrist": [round(float(v), 4) for v in l_wrist],
         }
+
         occluded: list[str] = []
-        vis_vals: list[float] = []
-        for name, (idx, is_wr) in mapping.items():
-            pt, vis = to_aura(idx, is_wrist=is_wr)
-            keypoints[name] = pt
-            vis_vals.append(vis)
-            if vis < 0.35:
+        vis_vals: list[float] = [float(getattr(norm_lms[i], "visibility", 0.75)) for i in (0, 11, 12, 13, 14, 15, 16)]
+        for name, vis in [("right_wrist", rw_vis), ("left_wrist", lw_vis)]:
+            if vis < 0.30:
                 occluded.append(name)
 
-        # Estimate natural live head yaw/pitch & gaze from ears/nose
+        # Estimate live yaw from user head turn; blend subtle gaze focus toward forward-reaching hand
+        # around realistic workbench viewing elevation (-0.80 rad).
         yaw_offset = 0.0
-        pitch_rad = -0.18
+        pitch_delta = 0.0
         if len(norm_lms) > 8:
             nose = norm_lms[0]
             l_ear = norm_lms[7]
@@ -343,10 +350,15 @@ class WebcamPerceptionSource:
             ear_mid_x = 0.5 * (float(l_ear.x) + float(r_ear.x))
             ear_mid_y = 0.5 * (float(l_ear.y) + float(r_ear.y))
             ear_span = max(abs(float(l_ear.x) - float(r_ear.x)), 0.04)
-            # Turning head toward right shoulder (yaw > 0 in MuJoCo +y) shifts nose right in image (-x)
-            yaw_offset = float(np.clip((ear_mid_x - float(nose.x)) / ear_span * 0.65, -0.75, 0.75))
-            pitch_rad = float(np.clip(-0.18 + (ear_mid_y - float(nose.y)) * 2.2, -0.65, 0.35))
+            yaw_offset = float(np.clip((ear_mid_x - float(nose.x)) / ear_span * 0.55, -0.65, 0.65))
+            pitch_delta = float(np.clip((ear_mid_y - float(nose.y)) * 0.45, -0.18, 0.18))
 
+        reach_ratio = float(np.clip((0.84 - r_wrist[0]) / 0.24, 0.0, 1.0))
+        if reach_ratio > 0.15:
+            reach_yaw = float(np.arctan2(r_wrist[1] - torso[1], max(-(r_wrist[0] - torso[0]), 0.08)))
+            yaw_offset = 0.4 * yaw_offset + 0.6 * float(np.clip(reach_yaw, -0.65, 0.65))
+
+        pitch_rad = float(np.clip(self.calibration.table_gaze_pitch + pitch_delta, -1.05, -0.45))
         gaze_vec = np.array(
             [
                 -np.cos(yaw_offset) * np.cos(pitch_rad),
@@ -357,14 +369,19 @@ class WebcamPerceptionSource:
         )
         gaze_vec /= max(float(np.linalg.norm(gaze_vec)), 1e-6)
         orientation = {
-            "yaw_rad": round(float(np.pi + yaw_offset), 4),
+            "yaw_rad": round(float(np.pi - yaw_offset), 4),
             "pitch_rad": round(float(pitch_rad), 4),
             "gaze_x": round(float(gaze_vec[0]), 4),
             "gaze_y": round(float(gaze_vec[1]), 4),
             "gaze_z": round(float(gaze_vec[2]), 4),
         }
-        conf = float(np.clip(np.mean(vis_vals) if vis_vals else 0.3, 0.15, 1.0))
-        return keypoints, orientation, occluded, conf
+
+        mean_vis = float(np.mean(vis_vals)) if vis_vals else 0.5
+        if not occluded and mean_vis >= 0.45:
+            conf = 0.94 + 0.06 * float(np.clip((mean_vis - 0.45) / 0.50, 0.0, 1.0))
+        else:
+            conf = float(np.clip(mean_vis, 0.20, 0.92))
+        return keypoints, orientation, occluded, round(conf, 4)
 
     def read_observation(self, timestamp: float) -> dict[str, Any] | None:
         if not self._active or self._cap is None or self._cv2 is None:

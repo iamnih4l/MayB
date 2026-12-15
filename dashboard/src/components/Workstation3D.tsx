@@ -714,7 +714,7 @@ export const Workstation3D: React.FC<Workstation3DProps> = ({
 
       {/* Optional In-Memory Live Webcam PiP Monitor */}
       {isWebcamLive && (
-        <div className="absolute bottom-16 right-3.5 z-20 w-44 overflow-hidden rounded-lg border border-sky-500/45 bg-[#080c12]/90 shadow-2xl backdrop-blur-md">
+        <div className="absolute bottom-16 right-3.5 z-20 w-52 overflow-hidden rounded-lg border border-sky-500/45 bg-[#080c12]/92 shadow-2xl backdrop-blur-md">
           {webcamPreviewUrl ? (
             <img src={webcamPreviewUrl} alt="Live local webcam pose" className="block h-32 w-full object-cover" />
           ) : (
@@ -728,6 +728,19 @@ export const Workstation3D: React.FC<Workstation3DProps> = ({
               LOCAL CAM
             </span>
             <span>{frame ? `${Math.round(frame.human.tracking_confidence * 100)}%` : "--"}</span>
+          </div>
+          <div className="border-t border-white/10 bg-black/50 px-2 py-1.5 text-[10px] leading-snug text-slate-300">
+            <div className="font-medium text-sky-300">
+              Reach forward with your RIGHT hand:
+            </div>
+            <div className="text-slate-400">
+              Your Right → Red/Blue · Across Left → Screwdriver
+            </div>
+            {dec?.reason && (
+              <div className="mt-1 truncate font-mono text-[9px] text-amber-300/90" title={dec.reason}>
+                {dec.reason}
+              </div>
+            )}
           </div>
         </div>
       )}
