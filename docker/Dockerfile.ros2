@@ -1,0 +1,31 @@
+FROM osrf/ros:jazzy-desktop
+
+ENV DEBIAN_FRONTEND=noninteractive
+SHELL ["/bin/bash", "-c"]
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3-pip \
+    python3-colcon-common-extensions \
+    ros-jazzy-moveit \
+    ros-jazzy-ros-gz \
+    ros-jazzy-gz-ros2-control \
+    ros-jazzy-ros2-control \
+    ros-jazzy-ros2-controllers \
+    ros-jazzy-xacro \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /workspace/aura
+COPY pyproject.toml configs/ ./configs/
+COPY src/ ./src/
+COPY models/ ./models/
+COPY ros2_ws/ ./ros2_ws/
+
+RUN pip3 install --break-system-packages --no-cache-dir \
+    numpy scipy torch pydantic pydantic-settings pyyaml mujoco
+
+RUN source /opt/ros/jazzy/setup.bash && \
+    cd /workspace/aura/ros2_ws && \
+    colcon build --symlink-install
+
+ENV PYTHONPATH="/workspace/aura:${PYTHONPATH}"
+CMD ["bash", "-c", "source /opt/ros/jazzy/setup.bash && source /workspace/aura/ros2_ws/install/setup.bash && ros2 launch aura_bringup aura_sim.launch.py"]

@@ -1,0 +1,27 @@
+# Python virtual environments & bytecode caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+
+# Local environment secrets
+.env
+.env.local
+
+# Node dependencies & Vite production bundle
+dashboard/node_modules/
+dashboard/dist/
+*.tsbuildinfo
+
+# IDE, OS, and transient logs
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini

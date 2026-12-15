@@ -1,0 +1,9 @@
+std_msgs/Header header
+string person_id
+string source
+string[] joint_names
+geometry_msgs/Point[] joint_positions
+geometry_msgs/Vector3[] joint_velocities
+geometry_msgs/Vector3 gaze_direction
+float32 tracking_confidence
+string[] occluded_joints

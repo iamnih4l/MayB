@@ -1,0 +1,10 @@
+std_msgs/Header header
+string decision
+string task_state
+string target_object
+string reason
+float32 confidence
+float32 uncertainty
+int32 stability_count
+string planner_status
+bool is_safe

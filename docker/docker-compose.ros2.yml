@@ -1,0 +1,14 @@
+services:
+  aura_ros2_sim:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.ros2
+    container_name: aura_ros2_jazzy
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - ROS_DOMAIN_ID=42
+      - AURA_ROS2_NAMESPACE=/sim/aura
+    volumes:
+      - ../models:/workspace/aura/models:ro
+      - ../experiments:/workspace/aura/experiments
+    network_mode: host

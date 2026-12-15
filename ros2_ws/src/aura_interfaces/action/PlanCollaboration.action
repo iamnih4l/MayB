@@ -1,0 +1,10 @@
+string target_object
+string mode
+geometry_msgs/Pose target_pose
+---
+bool success
+string final_state
+string message
+---
+string current_phase
+float32 progress

@@ -1,0 +1,89 @@
+# AURA Master Configuration
+system:
+  name: "AURA"
+  mode: "simulation_only"
+  ros2_namespace: "/sim/aura"
+  seed: 42
+  control_rate_hz: 20.0
+  physics_dt: 0.0025
+  max_episode_seconds: 24.0
+
+simulation:
+  backend: "mujoco"
+  robot_model: "franka_emika_panda"
+  dof: 7
+  gravity: [0.0, 0.0, -9.81]
+  table_center: [0.45, 0.0, 0.0]
+  table_surface_z: 0.42
+  handover_zone: [0.48, 0.0, 0.56]
+  home_qpos: [0.0, -0.55, 0.0, -2.15, 0.0, 1.65, 0.785]
+  objects:
+    screwdriver:
+      initial_pos: [0.36, -0.26, 0.45]
+      mass_kg: 0.14
+      grasp_offset_z: 0.08
+    red_component:
+      initial_pos: [0.32, 0.24, 0.455]
+      mass_kg: 0.18
+      grasp_offset_z: 0.075
+    blue_component:
+      initial_pos: [0.44, 0.28, 0.455]
+      mass_kg: 0.18
+      grasp_offset_z: 0.075
+    tool_container:
+      initial_pos: [0.34, -0.34, 0.46]
+      mass_kg: 0.45
+      grasp_offset_z: 0.10
+    assembly_platform:
+      initial_pos: [0.74, 0.0, 0.44]
+      mass_kg: 1.20
+      grasp_offset_z: 0.09
+
+perception:
+  window_size: 30
+  fps: 20.0
+  keypoint_noise_std: 0.004
+  occlusion_dropout_prob: 0.0
+  webcam_enabled: false
+  retain_camera_footage: false
+
+prediction:
+  model_type: "st_transformer"
+  hidden_dim: 128
+  num_heads: 4
+  num_layers: 3
+  dropout: 0.15
+  mc_dropout_samples: 8
+  temperature: 1.0
+  horizon_min_sec: 0.2
+  horizon_max_sec: 3.0
+
+decision:
+  confidence_threshold: 0.68
+  target_confidence_threshold: 0.60
+  max_uncertainty_threshold: 0.52
+  stability_ticks: 3
+  min_margin: 0.18
+  replan_on_target_change: true
+
+safety:
+  workspace_bounds:
+    x: [0.08, 0.88]
+    y: [-0.62, 0.62]
+    z: [0.428, 1.18]
+  min_human_separation_m: 0.24
+  slow_zone_separation_m: 0.40
+  max_joint_vel_rad_s: [2.0, 2.0, 2.0, 2.0, 2.5, 2.5, 2.5]
+  max_joint_acc_rad_s2: [8.0, 8.0, 8.0, 8.0, 10.0, 10.0, 10.0]
+  max_ee_speed_m_s: 0.85
+  require_planner_clearance: true
+
+training:
+  train_episodes: 180
+  val_episodes: 45
+  test_episodes: 60
+  batch_size: 128
+  epochs: 22
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  early_stopping_patience: 6

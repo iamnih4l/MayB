@@ -1,0 +1,15 @@
+std_msgs/Header header
+string model_name
+string predicted_action
+string target_object
+string[] action_labels
+float32[] action_probabilities
+string[] target_labels
+float32[] target_probabilities
+float32 prediction_horizon_seconds
+float32 confidence
+float32 uncertainty
+float32 epistemic_uncertainty
+float32 aleatoric_uncertainty
+float32 ood_score
+bool is_ambiguous

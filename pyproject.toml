@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aura-robotics"
+version = "0.1.0"
+description = "AURA: Anticipatory Understanding for Robotic Assistance — Physics-Based Human-Robot Collaboration with Probabilistic Temporal Intention Prediction"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+license = { text = "MIT" }
+authors = [
+  { name = "AURA Research Engineering Team" }
+]
+dependencies = [
+  "mujoco>=3.2.0",
+  "robot-descriptions>=1.14.0",
+  "numpy>=1.26.0",
+  "scipy>=1.13.0",
+  "pandas>=2.2.0",
+  "scikit-learn>=1.5.0",
+  "matplotlib>=3.9.0",
+  "torch>=2.4.0",
+  "opencv-python>=4.10.0",
+  "mediapipe>=0.10.14",
+  "fastapi>=0.115.0",
+  "uvicorn[standard]>=0.30.0",
+  "websockets>=13.0",
+  "pydantic>=2.9.0",
+  "pydantic-settings>=2.5.0",
+  "pyyaml>=6.0.2",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0.0",
+  "pytest-asyncio>=0.24.0",
+  "httpx>=0.27.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-v --tb=short"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

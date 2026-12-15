@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>aura_prediction</name>
+  <version>0.1.0</version>
+  <description>ROS 2 temporal intention prediction node for AURA.</description>
+  <maintainer email="aura-team@example.org">AURA Research Engineering Team</maintainer>
+  <license>MIT</license>
+  <depend>rclpy</depend>
+  <depend>std_msgs</depend>
+  <depend>aura_interfaces</depend>
+  <export><build_type>ament_python</build_type></export>
+</package>
