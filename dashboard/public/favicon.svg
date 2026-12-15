@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#111827" />
+      <stop offset="100%" stop-color="#070a10" />
+    </linearGradient>
+    <radialGradient id="haloGlow" cx="47" cy="21" r="16" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45" />
+      <stop offset="65%" stop-color="#0ea5e9" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="targetGrad" x1="43" y1="17" x2="51" y2="25" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#10b981" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded dark studio badge -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bgGrad)" stroke="#233044" stroke-width="2" />
+
+  <!-- Anticipatory target glow -->
+  <circle cx="47" cy="21" r="16" fill="url(#haloGlow)" />
+
+  <!-- Subtle anticipatory probability arc + core target -->
+  <circle cx="47" cy="21" r="9.5" stroke="#38bdf8" stroke-width="1.8" stroke-opacity="0.55" stroke-dasharray="4 3" />
+  <circle cx="47" cy="21" r="4.2" fill="url(#targetGrad)" />
+
+  <!-- Robot base pedestal & emerald safety indicator -->
+  <rect x="10" y="47" width="16" height="5.5" rx="2.5" fill="#1e293b" stroke="#334155" stroke-width="1" />
+  <rect x="13" y="45.2" width="10" height="2" rx="1" fill="#10b981" />
+
+  <!-- 7-DOF articulated manipulator links -->
+  <line x1="18" y1="45" x2="21" y2="25" stroke="#cbd5e1" stroke-width="6.5" stroke-linecap="round" />
+  <line x1="21" y1="25" x2="36.5" y2="21" stroke="#f8fafc" stroke-width="5.5" stroke-linecap="round" />
+
+  <!-- Parallel gripper carriage & fingers -->
+  <line x1="36.5" y1="15.5" x2="36.5" y2="26.5" stroke="#94a3b8" stroke-width="2.6" stroke-linecap="round" />
+  <line x1="36.5" y1="15.5" x2="41.5" y2="15.5" stroke="#e2e8f0" stroke-width="2.4" stroke-linecap="round" />
+  <line x1="36.5" y1="26.5" x2="41.5" y2="26.5" stroke="#e2e8f0" stroke-width="2.4" stroke-linecap="round" />
+
+  <!-- Actuator joint hubs -->
+  <circle cx="21" cy="25" r="4.2" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8" />
+  <circle cx="36.5" cy="21" r="3" fill="#0f172a" stroke="#cbd5e1" stroke-width="1.6" />
+</svg>

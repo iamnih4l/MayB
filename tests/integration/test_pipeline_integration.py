@@ -67,10 +67,15 @@ def test_fastapi_backend_and_websocket_telemetry_integration() -> None:
         assert estop_off.status_code == 200
         assert estop_off.json()["estop_active"] is False
 
-        # Verify built dashboard static UI is served at root
+        # Verify built dashboard static UI and favicon are served at root
         root_resp = client.get("/")
         assert root_resp.status_code == 200
         assert 'id="root"' in root_resp.text
+        assert "/favicon.svg" in root_resp.text
+
+        fav_resp = client.get("/favicon.svg")
+        assert fav_resp.status_code == 200
+        assert "<svg" in fav_resp.text
 
         # Verify research analytics results endpoint serves evaluation, training, and scenario reports
         research_resp = client.get("/api/research/results")
