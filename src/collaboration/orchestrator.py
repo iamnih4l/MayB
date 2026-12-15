@@ -150,6 +150,7 @@ class MayBOrchestrator:
         )
         self.perception.reset()
         self.window_buffer.reset()
+        self.webcam.reset_lock()
         self.safety.reset_counters()
         self.decision_engine.reset()
         self._traj_queue.clear()
@@ -282,6 +283,8 @@ class MayBOrchestrator:
                     self.sim.release_robot_object()
                     self._gripper_open = True
                     self._episode_metrics["handovers_completed"] += 1
+                    if self.use_webcam:
+                        self.webcam.reset_lock()
                     traj = self.sim.plan_to_qpos(PANDA_HOME_QPOS, dt=self.dt)
                     if traj.success:
                         self._enqueue_trajectory(traj.waypoints)
@@ -301,7 +304,21 @@ class MayBOrchestrator:
 
         # 1. Obtain human observation (live webcam if enabled, else scenario engine)
         if self.use_webcam:
-            raw_obs = self.webcam.read_observation(self.sim.sim_time)
+            avail_targets = {
+                k
+                for k, v in scene_before.objects.items()
+                if k in {"screwdriver", "red_component", "blue_component"}
+                and not v.is_held_by_human
+                and not v.on_platform
+                and not (v.in_handover_zone and not v.is_held_by_robot)
+            }
+            prev_locked = self.webcam.locked_target
+            raw_obs = self.webcam.read_observation(self.sim.sim_time, available_targets=avail_targets)
+            new_locked = self.webcam.locked_target
+            if new_locked is not None and new_locked != prev_locked:
+                # Start a clean causal kinematic window when a human commits to a new target gesture
+                self.perception.reset()
+                self.window_buffer.reset()
             if raw_obs is None:
                 raw_obs = self.webcam._fallback_observation(self.sim.sim_time)
             source = "webcam"
@@ -472,6 +489,7 @@ class MayBOrchestrator:
 
     def trigger_estop(self, reason: str = "operator_ui_estop") -> None:
         self.safety.trigger_estop(reason)
+        self.webcam.reset_lock()
         self._traj_queue.clear()
         self.status = "estop"
 

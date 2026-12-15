@@ -122,4 +122,7 @@ class PerceptionEngine:
             object_interactions=interactions,
             tracking_confidence=round(effective_conf, 4),
             occluded_joints=sorted(occluded),
+            gesture=str(raw_obs.get("gesture", "none")),
+            aim_target=str(raw_obs.get("aim_target", "none")),
+            locked_target=raw_obs.get("locked_target"),
         )

@@ -54,6 +54,9 @@ export interface HumanState {
   }>;
   tracking_confidence: number;
   occluded_joints: string[];
+  gesture?: string;
+  aim_target?: string;
+  locked_target?: string | null;
 }
 
 export interface IntentionPrediction {

@@ -564,13 +564,26 @@ export const Workstation3D: React.FC<Workstation3DProps> = ({
           }
         });
 
-        // Target highlight beacon with subtle gentle pulse
+        // Target highlight beacon with subtle gentle pulse (green when fist-locked, sky when aiming/predicting)
+        const lockedTarget = cur.human.locked_target;
+        const aimTarget = cur.human.source === "webcam" ? cur.human.aim_target : undefined;
         const predTarget = cur.prediction?.target_object;
-        if (predTarget && predTarget !== "none" && cur.scene.objects[predTarget]) {
-          const tp = toThree(cur.scene.objects[predTarget].position);
+        const highlightKey =
+          lockedTarget && lockedTarget !== "none"
+            ? lockedTarget
+            : aimTarget && aimTarget !== "none"
+              ? aimTarget
+              : predTarget;
+
+        if (highlightKey && highlightKey !== "none" && cur.scene.objects[highlightKey]) {
+          const tp = toThree(cur.scene.objects[highlightKey].position);
           targetBeaconGroup.position.set(tp.x, 0.425, tp.z);
-          const pulse = 1.0 + 0.09 * Math.sin(t * 5.0);
+          const pulse = 1.0 + (lockedTarget ? 0.12 : 0.08) * Math.sin(t * 5.0);
           targetHighlight.scale.set(pulse, pulse, 1);
+          targetRingMat.color.setHex(lockedTarget ? 0x10b981 : 0x38bdf8);
+          (targetAura.material as THREE.MeshBasicMaterial).color.setHex(
+            lockedTarget ? 0x10b981 : 0x38bdf8
+          );
           targetBeaconGroup.visible = true;
         } else {
           targetBeaconGroup.visible = false;
@@ -714,28 +727,42 @@ export const Workstation3D: React.FC<Workstation3DProps> = ({
 
       {/* Optional In-Memory Live Webcam PiP Monitor */}
       {isWebcamLive && (
-        <div className="absolute bottom-16 right-3.5 z-20 w-52 overflow-hidden rounded-lg border border-sky-500/45 bg-[#080c12]/92 shadow-2xl backdrop-blur-md">
+        <div className="absolute bottom-16 right-3.5 z-20 w-56 overflow-hidden rounded-lg border border-sky-500/45 bg-[#080c12]/92 shadow-2xl backdrop-blur-md">
           {webcamPreviewUrl ? (
-            <img src={webcamPreviewUrl} alt="Live local webcam pose" className="block h-32 w-full object-cover" />
+            <img src={webcamPreviewUrl} alt="Live local webcam pose" className="block h-36 w-full object-cover" />
           ) : (
-            <div className="flex h-32 items-center justify-center px-2 text-center font-mono text-[10px] text-sky-300">
+            <div className="flex h-36 items-center justify-center px-2 text-center font-mono text-[10px] text-sky-300">
               Initializing local webcam...
             </div>
           )}
-          <div className="flex items-center justify-between border-t border-white/10 px-2 py-1 font-mono text-[10px] text-slate-300">
-            <span className="flex items-center gap-1 text-emerald-300">
+          <div className="flex items-center justify-between border-t border-white/10 px-2.5 py-1 font-mono text-[10px] text-slate-300">
+            <span className="flex items-center gap-1.5 text-emerald-300">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-              LOCAL CAM
+              {frame?.human.locked_target ? "FIST LOCKED" : "LOCAL CAM"}
             </span>
-            <span>{frame ? `${Math.round(frame.human.tracking_confidence * 100)}%` : "--"}</span>
+            <span className="rounded bg-white/10 px-1.5 py-0.5 text-[9px] uppercase text-sky-300">
+              {frame?.human.locked_target
+                ? frame.human.locked_target.replace("_", " ")
+                : frame?.human.aim_target && frame.human.aim_target !== "none"
+                  ? `aim: ${frame.human.aim_target.replace("_", " ")}`
+                  : `${frame ? Math.round(frame.human.tracking_confidence * 100) : 0}%`}
+            </span>
           </div>
-          <div className="border-t border-white/10 bg-black/50 px-2 py-1.5 text-[10px] leading-snug text-slate-300">
-            <div className="font-medium text-sky-300">
-              Reach forward with your RIGHT hand:
-            </div>
-            <div className="text-slate-400">
-              Your Right → Red/Blue · Across Left → Screwdriver
-            </div>
+          <div className="border-t border-white/10 bg-black/55 px-2.5 py-1.5 text-[10px] leading-snug text-slate-300">
+            {frame?.human.locked_target ? (
+              <div className="font-medium text-emerald-300">
+                Locked! Drop arm & relax — hold Open Palm to cancel.
+              </div>
+            ) : (
+              <>
+                <div className="font-medium text-sky-300">
+                  1. Move hand to aim (beacon highlights)
+                </div>
+                <div className="text-slate-400">
+                  2. Make a FIST to lock & relax arm
+                </div>
+              </>
+            )}
             {dec?.reason && (
               <div className="mt-1 truncate font-mono text-[9px] text-amber-300/90" title={dec.reason}>
                 {dec.reason}

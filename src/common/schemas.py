@@ -100,6 +100,9 @@ class HumanState(BaseModel):
     object_interactions: list[dict[str, Any]] = Field(default_factory=list)
     tracking_confidence: float = Field(..., ge=0.0, le=1.0)
     occluded_joints: list[str] = Field(default_factory=list)
+    gesture: str = "none"
+    aim_target: str = "none"
+    locked_target: str | None = None
 
 
 class SceneState(BaseModel):

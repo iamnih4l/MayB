@@ -7,7 +7,7 @@ import numpy as np
 from src.common.schemas import ObjectState, Pose3D, SceneState
 from src.perception.features import FEATURE_DIM, FEATURE_NAMES, TemporalWindowBuffer, extract_frame_features
 from src.perception.tracker import PerceptionEngine
-from src.perception.webcam_tracker import WebcamPerceptionSource
+from src.perception.webcam_tracker import WebcamPerceptionSource, classify_hand_gesture
 from src.simulation.human_avatar import HumanAvatarModel
 
 
@@ -98,3 +98,63 @@ def test_webcam_perception_projection_and_graceful_missing_camera(monkeypatch) -
     monkeypatch.setattr(src, "_open_camera", lambda: None)
     assert src.start() is False
     assert src.last_error is not None
+
+
+def test_webcam_fist_lock_and_open_palm_unlock() -> None:
+    class _StubLm:
+        def __init__(self, x: float, y: float, z: float = 0.0, visibility: float = 0.9) -> None:
+            self.x = x
+            self.y = y
+            self.z = z
+            self.visibility = visibility
+
+    def _make_hand(cx: float, cy: float, closed: bool) -> list[_StubLm]:
+        pts = [_StubLm(cx, cy) for _ in range(21)]
+        pts[0] = _StubLm(cx, cy + 0.10)
+        pts[9] = _StubLm(cx, cy)
+        for idx, xoff in ((5, -0.04), (9, 0.0), (13, 0.03), (17, 0.06)):
+            pts[idx] = _StubLm(cx + xoff, cy)
+        for tip_idx, _, xoff in ((8, 5, -0.04), (12, 9, 0.0), (16, 13, 0.03), (20, 17, 0.06)):
+            pts[tip_idx] = _StubLm(cx + xoff, cy + (0.03 if closed else -0.12))
+        return pts
+
+    assert classify_hand_gesture([]) == "neutral"
+    assert classify_hand_gesture(_make_hand(0.45, 0.50, closed=True)) == "fist"
+    assert classify_hand_gesture(_make_hand(0.45, 0.50, closed=False)) == "open_palm"
+
+    src = WebcamPerceptionSource(camera_index=99)
+    norm_lms = [_StubLm(0.5, 0.45, 0.0, 0.9) for _ in range(33)]
+    norm_lms[11] = _StubLm(0.62, 0.45, 0.0, 0.95)
+    norm_lms[12] = _StubLm(0.38, 0.45, 0.0, 0.95)
+
+    # Aiming open hand over the right camera zone selects screwdriver, left selects blue_component
+    gesture, aim, _ = src._update_fist_lock_state([_make_hand(0.24, 0.45, closed=False)], norm_lms)
+    assert gesture == "open_palm"
+    assert aim == "blue_component"
+    assert src.locked_target is None
+
+    # Closing fist for 2 consecutive frames over red zone locks onto red_component
+    for _ in range(2):
+        gesture, aim, _ = src._update_fist_lock_state(
+            [_make_hand(0.45, 0.45, closed=True)],
+            norm_lms,
+            available_targets={"red_component", "blue_component", "screwdriver"},
+        )
+    assert src.locked_target == "red_component"
+
+    # Once locked, even with hands out of frame or pose fallback, high-confidence locked approach persists
+    src._update_fist_lock_state([], norm_lms)
+    kps, ori, occ, conf = src._project_from_landmarks(norm_lms, None)
+    assert conf >= 0.95
+    assert occ == []
+    assert kps["right_wrist"][0] < kps["torso"][0]
+    assert ori["gaze_x"] < 0.0
+
+    fb_locked = src._fallback_observation(timestamp=1.0)
+    assert fb_locked["locked_target"] == "red_component"
+    assert fb_locked["tracking_confidence"] >= 0.95
+
+    # Holding open palm for 4 frames releases the fist lock
+    for _ in range(4):
+        src._update_fist_lock_state([_make_hand(0.45, 0.45, closed=False)], norm_lms)
+    assert src.locked_target is None
