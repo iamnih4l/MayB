@@ -62,11 +62,11 @@ def _default_object_positions(jitter_rng: np.random.Generator | None = None, sca
 SCENARIO_CATALOG: dict[str, dict[str, str]] = {
     "scenario_01_anticipatory_handover": {
         "title": "Scenario 01 — Anticipatory Object Handover",
-        "description": "Human reaches and signals for a component; AURA predicts the target and proactively delivers it to the handover zone.",
+        "description": "Human reaches and signals for a component; MayB predicts the target and proactively delivers it to the handover zone.",
     },
     "scenario_02_collaborative_assembly": {
         "title": "Scenario 02 — Collaborative Multi-Stage Assembly",
-        "description": "Human performs multi-stage assembly while AURA anticipates upcoming blue component and screwdriver needs.",
+        "description": "Human performs multi-stage assembly while MayB anticipates upcoming blue component and screwdriver needs.",
     },
     "scenario_03_ambiguous_intention": {
         "title": "Scenario 03 — Ambiguous Intention",

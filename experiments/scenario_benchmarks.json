@@ -21,8 +21,8 @@
       "mean_confidence": 0.8257,
       "mean_uncertainty": 0.2122,
       "max_ood_score": 0.0,
-      "mean_inference_ms": 17.712,
-      "prediction_to_motion_ms": 3.42,
+      "mean_inference_ms": 22.276,
+      "prediction_to_motion_ms": 5.44,
       "live_action_accuracy": 0.5668,
       "live_target_accuracy": 0.8111
     },
@@ -43,8 +43,8 @@
       "mean_confidence": 0.761,
       "mean_uncertainty": 0.2601,
       "max_ood_score": 0.0724,
-      "mean_inference_ms": 18.17,
-      "prediction_to_motion_ms": 2.7,
+      "mean_inference_ms": 25.326,
+      "prediction_to_motion_ms": 2.91,
       "live_action_accuracy": 0.1776,
       "live_target_accuracy": 0.2741
     },
@@ -63,7 +63,7 @@
       "mean_confidence": 0.8517,
       "mean_uncertainty": 0.1677,
       "max_ood_score": 0.0,
-      "mean_inference_ms": 17.593,
+      "mean_inference_ms": 23.87,
       "prediction_to_motion_ms": 0.0,
       "live_action_accuracy": 0.5397,
       "live_target_accuracy": 0.836
@@ -86,8 +86,8 @@
       "mean_confidence": 0.6935,
       "mean_uncertainty": 0.3502,
       "max_ood_score": 0.0,
-      "mean_inference_ms": 17.819,
-      "prediction_to_motion_ms": 2.5,
+      "mean_inference_ms": 21.773,
+      "prediction_to_motion_ms": 4.16,
       "live_action_accuracy": 0.3382,
       "live_target_accuracy": 0.36
     },
@@ -106,7 +106,7 @@
       "mean_confidence": 0.4539,
       "mean_uncertainty": 0.6156,
       "max_ood_score": 3.7377,
-      "mean_inference_ms": 17.136,
+      "mean_inference_ms": 18.748,
       "prediction_to_motion_ms": 0.0,
       "live_action_accuracy": 0.5548,
       "live_target_accuracy": 0.9178

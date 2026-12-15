@@ -9,7 +9,7 @@ from typing import Any, Literal
 
 import numpy as np
 
-from src.common.config import AuraConfig, PROJECT_ROOT, load_config
+from src.common.config import MayBConfig, PROJECT_ROOT, load_config
 from src.common.logging_utils import get_logger
 from src.common.schemas import (
     ActionLabel,
@@ -32,24 +32,24 @@ from src.prediction.inference import IntentionInferenceService
 from src.safety.supervisor import SafetySupervisor
 from src.simulation.human_avatar import DEFAULT_ACTORS
 from src.simulation.kinematics import PANDA_HOME_QPOS
-from src.simulation.mujoco_env import AuraMujocoSimulator
+from src.simulation.mujoco_env import MayBMujocoSimulator
 from src.simulation.scenarios import HumanScenarioEngine
 
-logger = get_logger("aura.collaboration.orchestrator")
+logger = get_logger("mayb.collaboration.orchestrator")
 
 
-class AuraOrchestrator:
+class MayBOrchestrator:
     """Drives closed-loop anticipatory HRI in MuJoCo (simulation-only)."""
 
     def __init__(
         self,
-        config: AuraConfig | None = None,
+        config: MayBConfig | None = None,
         checkpoint_path: str | Path | None = None,
     ) -> None:
         self.config = config or load_config()
         self.dt = 1.0 / float(self.config.system.get("control_rate_hz", 20.0))
 
-        self.sim = AuraMujocoSimulator(config=self.config)
+        self.sim = MayBMujocoSimulator(config=self.config)
         self.scenario_engine = HumanScenarioEngine(seed=int(self.config.system.get("seed", 42)))
         self.perception = PerceptionEngine()
         self.webcam = WebcamPerceptionSource()

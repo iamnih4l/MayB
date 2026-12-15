@@ -8,7 +8,7 @@ from typing import Any, Sequence
 import mujoco
 import numpy as np
 
-from src.common.config import AuraConfig, load_config
+from src.common.config import MayBConfig, load_config
 from src.common.logging_utils import get_logger
 from src.common.schemas import ObjectState, Pose3D, SceneState
 from src.safety.supervisor import PANDA_Q_MAX, PANDA_Q_MIN
@@ -16,7 +16,7 @@ from src.simulation.kinematics import PANDA_HOME_QPOS, PandaKinematics
 from src.simulation.motion_planner import PlannedTrajectory, RRTConnectPlanner
 from src.simulation.workstation_mjcf import build_workstation_xml
 
-logger = get_logger("aura.simulation.mujoco")
+logger = get_logger("mayb.simulation.mujoco")
 
 GRASPABLE_OBJECTS = ("red_component", "blue_component", "screwdriver")
 ALL_SCENE_OBJECTS = ("screwdriver", "red_component", "blue_component", "tool_container", "assembly_platform")
@@ -33,10 +33,10 @@ HUMAN_MOCAP_BODIES = (
 )
 
 
-class AuraMujocoSimulator:
+class MayBMujocoSimulator:
     """Physics-based collaborative HRI simulator with joint-level control and RRT-Connect planning."""
 
-    def __init__(self, config: AuraConfig | None = None, xml_path: str | Path | None = None) -> None:
+    def __init__(self, config: MayBConfig | None = None, xml_path: str | Path | None = None) -> None:
         self.config = config or load_config()
         self.xml_path = Path(xml_path) if xml_path is not None else build_workstation_xml()
         self.model = mujoco.MjModel.from_xml_path(str(self.xml_path))

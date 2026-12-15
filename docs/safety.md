@@ -1,7 +1,7 @@
-# AURA Safety Architecture & Guarantees
+# MayB Safety Architecture & Guarantees
 
 ## 1. Simulation-Only Boundary
-- AURA operates exclusively in simulation (`AURA_ENV=simulation`, ROS 2 namespace `/sim/aura/*`).
+- MayB operates exclusively in simulation (`MAYB_ENV=simulation`, ROS 2 namespace `/sim/mayb/*`).
 - No physical robot hardware drivers, real-time FCI Ethernet interfaces, or live actuator bridges are loaded or exposed.
 
 ## 2. Independent Safety Supervisor (`src/safety/supervisor.py`)

@@ -23,7 +23,7 @@ from src.prediction.baselines import HeuristicKinematicBaseline
 from src.prediction.models import build_model
 from src.prediction.uncertainty import FeatureOODDetector, normalized_entropy, predict_with_uncertainty
 
-logger = get_logger("aura.prediction.inference")
+logger = get_logger("mayb.prediction.inference")
 
 
 class IntentionInferenceService:

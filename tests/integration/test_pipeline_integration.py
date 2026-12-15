@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 from fastapi.testclient import TestClient
 
-from src.collaboration.orchestrator import AuraOrchestrator
+from src.collaboration.orchestrator import MayBOrchestrator
 from src.common.config import PROJECT_ROOT, load_config
 from src.common.schemas import RobotDecisionType
 from src.monitoring.server import create_app
@@ -14,7 +14,7 @@ from src.monitoring.server import create_app
 def test_perception_to_decision_to_motion_planner_integration() -> None:
     cfg = load_config()
     ckpt = PROJECT_ROOT / "models" / "checkpoints" / "gru_best.pt"
-    orch = AuraOrchestrator(config=cfg, checkpoint_path=ckpt if ckpt.exists() else None)
+    orch = MayBOrchestrator(config=cfg, checkpoint_path=ckpt if ckpt.exists() else None)
     orch.reset_episode(scenario_id="scenario_01_anticipatory_handover", actor_id="actor_10", seed=77, auto_run=True)
 
     initial_qpos = np.array(orch.sim.get_arm_qpos())

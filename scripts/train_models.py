@@ -1,4 +1,4 @@
-"""Generate actor-disjoint synthetic datasets and train all AURA intention models."""
+"""Generate actor-disjoint synthetic datasets and train all MayB intention models."""
 
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ def _summarize_checkpoint(ckpt_path: Path, model_type: str) -> dict:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Train AURA temporal intention models")
+    parser = argparse.ArgumentParser(description="Train MayB temporal intention models")
     parser.add_argument("--skip-existing", action="store_true", help="Reuse existing trained checkpoints if present")
     args = parser.parse_args()
 
@@ -50,7 +50,7 @@ def main() -> None:
     win = int(per_cfg.get("window_size", 30))
 
     ds_dir = ROOT / "datasets" / "processed"
-    if args.skip_existing and (ds_dir / "aura_train.npz").exists() and (ds_dir / "aura_val.npz").exists():
+    if args.skip_existing and (ds_dir / "mayb_train.npz").exists() and (ds_dir / "mayb_val.npz").exists():
         summary = {"feature_dim": 70, "window_size": win, "reused": True}
     else:
         summary = generate_and_save_datasets(
@@ -62,8 +62,8 @@ def main() -> None:
             seed=seed,
         )
 
-    train_data = dict(np.load(ds_dir / "aura_train.npz"))
-    val_data = dict(np.load(ds_dir / "aura_val.npz"))
+    train_data = dict(np.load(ds_dir / "mayb_train.npz"))
+    val_data = dict(np.load(ds_dir / "mayb_val.npz"))
 
     results = {}
     for model_type in ("gru", "tcn", "st_transformer"):

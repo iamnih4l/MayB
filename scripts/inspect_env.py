@@ -1,4 +1,4 @@
-"""AURA Host Environment & Dependency Inspection Script."""
+"""MayB Host Environment & Dependency Inspection Script."""
 
 from __future__ import annotations
 

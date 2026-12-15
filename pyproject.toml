@@ -3,14 +3,14 @@ requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "aura-robotics"
+name = "mayb-robotics"
 version = "0.1.0"
-description = "AURA: Anticipatory Understanding for Robotic Assistance — Physics-Based Human-Robot Collaboration with Probabilistic Temporal Intention Prediction"
+description = "MayB: Anticipatory Human-Robot Collaboration — Physics-Based Human-Robot Collaboration with Probabilistic Temporal Intention Prediction"
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
 license = { text = "MIT" }
 authors = [
-  { name = "AURA Research Engineering Team" }
+  { name = "MayB Research Engineering Team" }
 ]
 dependencies = [
   "mujoco>=3.2.0",

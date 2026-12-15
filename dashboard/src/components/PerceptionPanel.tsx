@@ -1,6 +1,6 @@
 import React from "react";
 import { Eye, Hand, Video, VideoOff } from "lucide-react";
-import { TelemetryFrame } from "@/types/aura";
+import { TelemetryFrame } from "@/types/mayb";
 
 interface PerceptionPanelProps {
   frame: TelemetryFrame | null;
@@ -20,8 +20,8 @@ export const PerceptionPanel: React.FC<PerceptionPanelProps> = ({
   const lwSpeed = Math.hypot(lwVel[0], lwVel[1], lwVel[2]);
 
   return (
-    <div className="aura-panel flex flex-col">
-      <div className="aura-panel-header">
+    <div className="mayb-panel flex flex-col">
+      <div className="mayb-panel-header">
         <div className="flex items-center gap-2">
           <Eye className="h-4 w-4 text-sky-400" />
           <span className="text-xs font-semibold tracking-wide text-slate-200">
@@ -45,19 +45,19 @@ export const PerceptionPanel: React.FC<PerceptionPanelProps> = ({
       <div className="space-y-3 p-3.5 text-xs">
         <div className="grid grid-cols-3 gap-2">
           <div className="rounded border border-[#1d2532] bg-[#0c1017] p-2">
-            <div className="aura-label">Track Confidence</div>
+            <div className="mayb-label">Track Confidence</div>
             <div className="mt-1 font-mono text-base font-semibold text-emerald-400 tabular-nums">
               {human ? `${(human.tracking_confidence * 100).toFixed(1)}%` : "--"}
             </div>
           </div>
           <div className="rounded border border-[#1d2532] bg-[#0c1017] p-2">
-            <div className="aura-label">R-Wrist Speed</div>
+            <div className="mayb-label">R-Wrist Speed</div>
             <div className="mt-1 font-mono text-base font-semibold text-slate-100 tabular-nums">
               {rwSpeed.toFixed(2)} m/s
             </div>
           </div>
           <div className="rounded border border-[#1d2532] bg-[#0c1017] p-2">
-            <div className="aura-label">L-Wrist Speed</div>
+            <div className="mayb-label">L-Wrist Speed</div>
             <div className="mt-1 font-mono text-base font-semibold text-slate-100 tabular-nums">
               {lwSpeed.toFixed(2)} m/s
             </div>
@@ -66,7 +66,7 @@ export const PerceptionPanel: React.FC<PerceptionPanelProps> = ({
 
         <div>
           <div className="mb-1.5 flex items-center justify-between">
-            <span className="aura-label">Object Proximity (Hands to Scene Targets)</span>
+            <span className="mayb-label">Object Proximity (Hands to Scene Targets)</span>
             <span className="text-[11px] text-slate-400">
               Source: <strong className="text-slate-200">{human?.source ?? "simulation"}</strong>
             </span>

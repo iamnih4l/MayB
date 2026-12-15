@@ -16,7 +16,7 @@ import { PredictionPanel } from "@/components/PredictionPanel";
 import { ResearchAnalytics } from "@/components/ResearchAnalytics";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Workstation3D } from "@/components/Workstation3D";
-import { HealthInfo, TelemetryFrame } from "@/types/aura";
+import { HealthInfo, TelemetryFrame } from "@/types/mayb";
 
 type PageTab = "stage" | "telemetry" | "research";
 
@@ -253,7 +253,7 @@ export function App() {
               <Bot className="h-4 w-4 text-sky-400" />
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="text-sm font-bold tracking-tight text-white">AURA</span>
+              <span className="text-sm font-bold tracking-tight text-white">MayB</span>
               <span className="hidden rounded border border-[#253041] bg-[#101620] px-1.5 py-0.5 font-mono text-[10px] text-slate-400 sm:inline">
                 SIM · {health?.active_model ?? "st_transformer"}
               </span>

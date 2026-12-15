@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { Camera, Eye, EyeOff, Layers } from "lucide-react";
 import { createRealisticHumanRig } from "@/scene/humanRig";
-import { TelemetryFrame } from "@/types/aura";
+import { TelemetryFrame } from "@/types/mayb";
 
 type CameraPreset = "director" | "human" | "workbench" | "robot";
 

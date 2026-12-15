@@ -1,18 +1,18 @@
-<div align="center" id="project-aura-top">
+<div align="center" id="project-mayb-top">
 
-# Project AURA
-### Anticipatory Understanding for Robotic Assistance
+# Project MayB
+### Anticipatory Human-Robot Collaboration
 
 *Closed-loop anticipatory human-robot collaboration powered by causal temporal deep learning, calibrated uncertainty, 7-DOF collision-free motion planning, and real-time MuJoCo physics.*
 
-[![Runtime](https://img.shields.io/badge/Simulation-MuJoCo_4.1_+_7--DOF_Panda-0ea5e9?style=for-the-badge)](configs/aura_default.yaml)
+[![Runtime](https://img.shields.io/badge/Simulation-MuJoCo_4.1_+_7--DOF_Panda-0ea5e9?style=for-the-badge)](configs/mayb_default.yaml)
 [![ML](https://img.shields.io/badge/PyTorch-SpatioTemporal_Transformer-6366f1?style=for-the-badge)](src/prediction/models.py)
-[![ROS2](https://img.shields.io/badge/ROS_2-Jazzy_+_MoveIt_2_+_Gazebo-10b981?style=for-the-badge)](ros2_ws/src/aura_bringup/launch/aura_sim.launch.py)
+[![ROS2](https://img.shields.io/badge/ROS_2-Jazzy_+_MoveIt_2_+_Gazebo-10b981?style=for-the-badge)](ros2_ws/src/mayb_bringup/launch/mayb_sim.launch.py)
 [![UI](https://img.shields.io/badge/Console-FastAPI_+_React_+_Three.js-f59e0b?style=for-the-badge)](dashboard/src/App.tsx)
-[![Safety](https://img.shields.io/badge/Mode-Simulation_Only_%2Fsim%2Faura-ef4444?style=for-the-badge)](docs/safety.md)
+[![Safety](https://img.shields.io/badge/Mode-Simulation_Only_%2Fsim%2Fmayb-ef4444?style=for-the-badge)](docs/safety.md)
 
 **Explore:**
-[Why AURA?](#why-aura) ·
+[Why MayB?](#why-mayb) ·
 [Quick-Start Selector](#quick-start) ·
 [Interactive Challenge](#interactive-quiz) ·
 [How It Works](#how-it-works) ·
@@ -33,20 +33,20 @@ PREDICT  ──▶  UNDERSTAND  ──▶  ANTICIPATE  ──▶  PLAN  ──�
 
 > [!IMPORTANT]
 > **Scientific & Safety Boundary**
-> 1. **No "Mind Reading":** AURA never reads private intent or future scenario scripts. Every prediction uses strictly causal evidence at or before time $t$ — upper-body kinematics, gaze direction, hand velocity/acceleration, spatial proximity to objects, and observable workstation state.
-> 2. **Uncertainty Knows When to Wait:** A confident-looking neural network guess is never blindly trusted. AURA gates actions using post-hoc **Temperature Scaling**, **MC Dropout** epistemic variance, **Mahalanobis/OOD** scoring, and a **temporal stability filter**. When evidence is ambiguous or out-of-distribution, the robot stays still.
-> 3. **Simulation-Only Safety Firewall:** AURA runs exclusively under `AURA_ENV=simulation` (`/sim/aura/*`) with no physical hardware drivers loaded. The [`SafetySupervisor`](src/safety/supervisor.py) sits strictly downstream of planning and cannot be bypassed by high ML confidence.
+> 1. **No "Mind Reading":** MayB never reads private intent or future scenario scripts. Every prediction uses strictly causal evidence at or before time $t$ — upper-body kinematics, gaze direction, hand velocity/acceleration, spatial proximity to objects, and observable workstation state.
+> 2. **Uncertainty Knows When to Wait:** A confident-looking neural network guess is never blindly trusted. MayB gates actions using post-hoc **Temperature Scaling**, **MC Dropout** epistemic variance, **Mahalanobis/OOD** scoring, and a **temporal stability filter**. When evidence is ambiguous or out-of-distribution, the robot stays still.
+> 3. **Simulation-Only Safety Firewall:** MayB runs exclusively under `MAYB_ENV=simulation` (`/sim/mayb/*`) with no physical hardware drivers loaded. The [`SafetySupervisor`](src/safety/supervisor.py) sits strictly downstream of planning and cannot be bypassed by high ML confidence.
 
 ---
 
-<a id="why-aura"></a>
-## 💡 Why AURA? (In 30 Seconds)
+<a id="why-mayb"></a>
+## 💡 Why MayB? (In 30 Seconds)
 
 Traditional collaborative robots are **reactive**: they wait for a human to finish an action, press a button, or give an explicit command before starting to move. That creates awkward pauses and bottlenecks in shared assembly work.
 
-**AURA tests a different paradigm:** *Can a robot watch how a person naturally moves and interacts at a shared table, form calibrated probability estimates over what action is about to happen $0.2\text{–}3.0\text{ s}$ ahead, and proactively prepare or withhold help safely inside a real physics simulator?*
+**MayB tests a different paradigm:** *Can a robot watch how a person naturally moves and interacts at a shared table, form calibrated probability estimates over what action is about to happen $0.2\text{–}3.0\text{ s}$ ahead, and proactively prepare or withhold help safely inside a real physics simulator?*
 
-| Dimension | Conventional Reactive Cobot | Project AURA (Anticipatory) |
+| Dimension | Conventional Reactive Cobot | Project MayB (Anticipatory) |
 |---|---|---|
 | **When does it act?** | After explicit trigger or task completion | $0.2\text{–}2.2\text{ s}$ before onset when evidence is clear |
 | **How are predictions represented?** | Binary command or fixed state label | Calibrated distribution over 9 actions + 6 targets + horizon (s) |
@@ -84,7 +84,7 @@ Pick what you want to do first and expand the corresponding guide:
 
 2. **Start the unified backend + 3D workstation console:**
    ```powershell
-   .venv\Scripts\python.exe scripts/launch_aura.py
+   .venv\Scripts\python.exe scripts/launch_mayb.py
    ```
    Open **`http://127.0.0.1:8000`** in your browser.
 
@@ -143,7 +143,7 @@ Latest verified suite run: **24 passed, 0 failed, 0 skipped** across unit, MuJoC
 <details>
 <summary><strong>Track E — Launch Full ROS 2 Jazzy + MoveIt 2 + Gazebo Harmonic Stack (Ubuntu 24.04 / Docker)</strong></summary>
 
-Because Windows 11 does not run native `rclpy`, MoveIt 2, or Gazebo Harmonic binaries, AURA packages the complete ROS 2 Jazzy workspace inside [`docker/`](docker/) alongside [`ros2_ws/src/`](ros2_ws/src/):
+Because Windows 11 does not run native `rclpy`, MoveIt 2, or Gazebo Harmonic binaries, MayB packages the complete ROS 2 Jazzy workspace inside [`docker/`](docker/) alongside [`ros2_ws/src/`](ros2_ws/src/):
 
 ```bash
 docker compose -f docker/docker-compose.ros2.yml up --build
@@ -156,7 +156,7 @@ cd ros2_ws
 rosdep install --from-paths src --ignore-src -r -y
 colcon build --symlink-install
 source install/setup.bash
-ros2 launch aura_bringup aura_sim.launch.py scenario_id:=scenario_01_anticipatory_handover
+ros2 launch mayb_bringup mayb_sim.launch.py scenario_id:=scenario_01_anticipatory_handover
 ```
 
 </details>
@@ -164,24 +164,24 @@ ros2 launch aura_bringup aura_sim.launch.py scenario_id:=scenario_01_anticipator
 <details>
 <summary><strong>Track F — Try Optional Privacy-Preserving Local Webcam Perception</strong></summary>
 
-AURA works deterministically without a camera, or you can toggle **Webcam Perception** directly in the dashboard (or via `POST /api/config/update` with `{"webcam_enabled": true}`):
+MayB works deterministically without a camera, or you can toggle **Webcam Perception** directly in the dashboard (or via `POST /api/config/update` with `{"webcam_enabled": true}`):
 - Uses local **OpenCV + MediaPipe** (`src/perception/webcam_tracker.py`).
-- **Zero video retention:** `retain_camera_footage: false` in [`configs/aura_default.yaml`](configs/aura_default.yaml), and no cloud transmission occurs.
+- **Zero video retention:** `retain_camera_footage: false` in [`configs/mayb_default.yaml`](configs/mayb_default.yaml), and no cloud transmission occurs.
 
 </details>
 
 ---
 
 <a id="interactive-quiz"></a>
-## 🎯 Think Like AURA: Interactive Scenario Quiz
+## 🎯 Think Like MayB: Interactive Scenario Quiz
 
-Before reading the math, test your intuition on what an anticipatory collaborator *should* do. Click each prompt to reveal how AURA actually resolves it in MuJoCo:
+Before reading the math, test your intuition on what an anticipatory collaborator *should* do. Click each prompt to reveal how MayB actually resolves it in MuJoCo:
 
 <details>
 <summary><strong>Puzzle 1: Human pauses assembly, gazes toward the orange screwdriver, and begins accelerating their right wrist along that vector. Move or Wait?</strong></summary>
 
 - **Observable Evidence:** `vel_align` and `gaze_align` toward `screwdriver` climb while distance `r_dist` decreases across the 30-frame window.
-- **AURA Prediction:** Proactive action mass rises above `confidence_threshold = 0.68`, top-2 probability margin exceeds `min_margin = 0.18`, target probability $\ge 0.72$, and normalized uncertainty stays low (`mean ≈ 0.21` in Scenario 01).
+- **MayB Prediction:** Proactive action mass rises above `confidence_threshold = 0.68`, top-2 probability margin exceeds `min_margin = 0.18`, target probability $\ge 0.72$, and normalized uncertainty stays low (`mean ≈ 0.21` in Scenario 01).
 - **Decision (`CollaborationDecisionEngine`):** Candidate target holds steady for `stability_ticks = 3` → **`RETRIEVE_COMPONENT`** → RRT-Connect plans collision-free approach → Panda grasps `screwdriver` (`try_grasp_object`) and delivers it to `handover_zone = [0.48, 0.0, 0.56]`.
 
 </details>
@@ -190,8 +190,8 @@ Before reading the math, test your intuition on what an anticipatory collaborato
 <summary><strong>Puzzle 2: Human hand drifts slowly at mid-height, oscillating slightly between the red component and screwdriver while pausing 42% of the segment. Move or Wait?</strong></summary>
 
 - **Observable Evidence:** Low wrist velocity, oscillating approach rate, and divided gaze/velocity alignment (`Scenario 03 — Ambiguous Intention`).
-- **AURA Prediction:** Competing hypotheses dilute top-2 margin (`< 0.18`) or classify directly as `ambiguous_or_unknown`.
-- **Decision (`CollaborationDecisionEngine`):** Stability counter resets to `0` → **`OBSERVE`**. In benchmark trials, AURA achieved **`100.0%` ambiguous hold rate**, **`0` proactive dispatches**, and **`0` false anticipations**.
+- **MayB Prediction:** Competing hypotheses dilute top-2 margin (`< 0.18`) or classify directly as `ambiguous_or_unknown`.
+- **Decision (`CollaborationDecisionEngine`):** Stability counter resets to `0` → **`OBSERVE`**. In benchmark trials, MayB achieved **`100.0%` ambiguous hold rate**, **`0` proactive dispatches**, and **`0` false anticipations**.
 
 </details>
 
@@ -199,8 +199,8 @@ Before reading the math, test your intuition on what an anticipatory collaborato
 <summary><strong>Puzzle 3: Robot already committed to retrieving the red component and is descending to pre-grasp — then the human sharply pivots right toward the screwdriver! What happens?</strong></summary>
 
 - **Observable Evidence:** Wrist decelerates and rotates along a curvilinear arc toward `screwdriver` (`ActionLabel.CHANGE_TARGET_OBJECT` in `Scenario 04 — Intention Reversal`).
-- **AURA Prediction:** Target probability shifts decisively to `screwdriver` with `confidence >= 0.88 * confidence_threshold`, `target_prob >= 0.90 * target_confidence_threshold`, and `uncertainty <= 0.52`.
-- **Decision (`CollaborationDecisionEngine`):** Once the new target persists for **`2` consecutive ticks** while in `PLANNING`, `MOVING_TO_PREGRASP`, or `GRASPING`, AURA issues **`REPLAN`**, clears the active trajectory queue, synchronizes velocity continuity, replans via RRT-Connect, and hands over `screwdriver`.
+- **MayB Prediction:** Target probability shifts decisively to `screwdriver` with `confidence >= 0.88 * confidence_threshold`, `target_prob >= 0.90 * target_confidence_threshold`, and `uncertainty <= 0.52`.
+- **Decision (`CollaborationDecisionEngine`):** Once the new target persists for **`2` consecutive ticks** while in `PLANNING`, `MOVING_TO_PREGRASP`, or `GRASPING`, MayB issues **`REPLAN`**, clears the active trajectory queue, synchronizes velocity continuity, replans via RRT-Connect, and hands over `screwdriver`.
 
 </details>
 
@@ -215,7 +215,7 @@ Before reading the math, test your intuition on what an anticipatory collaborato
 ---
 
 <a id="how-it-works"></a>
-## ⚙️ How AURA Works Under the Hood
+## ⚙️ How MayB Works Under the Hood
 
 ### End-to-End Closed-Loop Pipeline
 
@@ -324,7 +324,7 @@ Every frame at $20\text{ Hz}$ ($\Delta t = 0.05\text{ s}$) is validated into [`H
 <details>
 <summary><strong>4. MuJoCo Physics, 7-DOF Kinematics & RRT-Connect Motion Planning (<code>src/simulation/</code>)</strong></summary>
 
-- **Compiler (`workstation_mjcf.py`):** Merges vendored Franka Emika Panda MJCF ([panda.xml](models/robots/franka_emika_panda/panda.xml)) atop pedestal `(0.0, 0.0, 0.42)`, adds explicit `ee_tcp` site between finger pads (`pos="0 0 0.102"`), workstation table (`z = 0.42`), gravity `[0, 0, -9.81]`, `timestep = 0.0025`, `implicitfast` integrator, elliptic friction cones, 5 rigid workstation objects, and 9 articulated human upper-body mocap bodies into [`aura_workstation_generated.xml`](models/robots/aura_workstation_generated.xml).
+- **Compiler (`workstation_mjcf.py`):** Merges vendored Franka Emika Panda MJCF ([panda.xml](models/robots/franka_emika_panda/panda.xml)) atop pedestal `(0.0, 0.0, 0.42)`, adds explicit `ee_tcp` site between finger pads (`pos="0 0 0.102"`), workstation table (`z = 0.42`), gravity `[0, 0, -9.81]`, `timestep = 0.0025`, `implicitfast` integrator, elliptic friction cones, 5 rigid workstation objects, and 9 articulated human upper-body mocap bodies into [`mayb_workstation_generated.xml`](models/robots/mayb_workstation_generated.xml).
 - **Kinematics & Planning (`kinematics.py`, `motion_planner.py`):** Computes exact MuJoCo FK and geometric Jacobians (`mj_jacSite`), solves 7-DOF IK via Damped Least Squares with nullspace elbow posture regularization toward `home_qpos = [0.0, -0.55, 0.0, -2.15, 0.0, 1.65, 0.785]`, plans collision-free C-space paths via bidirectional `RRTConnectPlanner` with shortcutting, and resamples minimum-jerk trajectories at `20 Hz`.
 
 </details>
@@ -347,7 +347,7 @@ Every frame at $20\text{ Hz}$ ($\Delta t = 0.05\text{ s}$) is validated into [`H
 
 All five scenarios live in [`src/simulation/scenarios.py`](src/simulation/scenarios.py) across actor-disjoint test profiles (`actor_10`, `actor_11`), randomized object placement jitter, Flash–Hogan minimum-jerk reaches, pauses, and ground-truth isolation:
 
-| Scenario ID | Human Behaviour | Expected AURA Behaviour | Closed-Loop Result ([`scenario_benchmarks.json`](experiments/scenario_benchmarks.json)) |
+| Scenario ID | Human Behaviour | Expected MayB Behaviour | Closed-Loop Result ([`scenario_benchmarks.json`](experiments/scenario_benchmarks.json)) |
 |---|---|---|---|
 | `scenario_01_anticipatory_handover` | Resumes assembly, then gazes & reaches toward a needed component (`blue_component`, `red_component`, or `screwdriver`) | Predicts target early, passes 3-tick filter, grasps & presents object in `handover_zone` `[0.48, 0.0, 0.56]` | **PASS** — 1 dispatch (`screwdriver`), 1 handover, 0 false anticipations, `3.42 ms` plan latency |
 | `scenario_02_collaborative_assembly` | Multi-stage assembly placing `red_component`, requesting `blue_component`, then reaching for `screwdriver` | Tracks observable platform placement state (`obs_platform_fill_ratio`), proactively prepares `blue_component` | **PASS** — 1 dispatch (`blue_component`), 0 false anticipations, `2.70 ms` plan latency |
@@ -365,7 +365,7 @@ Evaluated strictly on the **held-out unseen actor split (`test`, n = 3,418 windo
 ### Model Comparison vs. Non-Learned Baselines
 
 <p align="center">
-  <img src="experiments/plots/model_comparison.png" alt="AURA Model Comparison vs Baselines" width="49%" />
+  <img src="experiments/plots/model_comparison.png" alt="MayB Model Comparison vs Baselines" width="49%" />
   <img src="experiments/plots/confusion_matrix.png" alt="SpatioTemporalTransformer Normalized Confusion Matrix" width="49%" />
 </p>
 
@@ -423,7 +423,7 @@ Two independent closed-loop runs verify end-to-end physics execution with **`0` 
 <a id="console-api"></a>
 ## 🖥️ Live Console & API Playground
 
-When running `scripts/launch_aura.py`, [`src/monitoring/server.py`](src/monitoring/server.py) serves both the compiled React + TypeScript + Vite + Tailwind + Three.js Research Console ([`dashboard/`](dashboard/)) and a real-time JSON/WebSocket backend on `http://127.0.0.1:8000`.
+When running `scripts/launch_mayb.py`, [`src/monitoring/server.py`](src/monitoring/server.py) serves both the compiled React + TypeScript + Vite + Tailwind + Three.js Research Console ([`dashboard/`](dashboard/)) and a real-time JSON/WebSocket backend on `http://127.0.0.1:8000`.
 
 ### What's Inside the Console?
 - **Live Console Tab (`Workstation3D` + Telemetry):** Interactive 3D Three.js scene synced to MuJoCo joint/object poses, human skeleton overlay, real-time top-k action & target probability bars, uncertainty/OOD trace chart, stability progress counter, decision rationale banner, ISO/TS 15066 separation gauge, one-click E-STOP, live model switcher, threshold sliders, and webcam toggle.
@@ -435,7 +435,7 @@ When running `scripts/launch_aura.py`, [`src/monitoring/server.py`](src/monitori
 | Method & Endpoint | Purpose | Example Payload / Query |
 |---|---|---|
 | `GET /` | Serves compiled React + Three.js dashboard UI | Open in browser |
-| `GET /api/health` | System mode (`/sim/aura`), active/available checkpoints, scenarios, thresholds | `curl http://127.0.0.1:8000/api/health` |
+| `GET /api/health` | System mode (`/sim/mayb`), active/available checkpoints, scenarios, thresholds | `curl http://127.0.0.1:8000/api/health` |
 | `GET /api/state` | Latest `TelemetryFrame`, thresholds, active model | `curl http://127.0.0.1:8000/api/state` |
 | `POST /api/simulation/start` | Reset & start an episode loop (`20 Hz`) | `{"scenario_id": "scenario_04_intention_reversal", "actor_id": "actor_10", "seed": 42}` |
 | `POST /api/simulation/pause` | Pause running simulation loop | `{}` |
@@ -462,20 +462,20 @@ Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/simulation/start" `
 <a id="ros2"></a>
 ## 🤖 ROS 2 Jazzy & Gazebo Workspace
 
-The [`ros2_ws/src/`](ros2_ws/src/) workspace mirrors AURA's modular separation inside the `/sim/aura` namespace and is packaged in [`docker/Dockerfile.ros2`](docker/Dockerfile.ros2) + [`docker/docker-compose.ros2.yml`](docker/docker-compose.ros2.yml).
+The [`ros2_ws/src/`](ros2_ws/src/) workspace mirrors MayB's modular separation inside the `/sim/mayb` namespace and is packaged in [`docker/Dockerfile.ros2`](docker/Dockerfile.ros2) + [`docker/docker-compose.ros2.yml`](docker/docker-compose.ros2.yml).
 
 <details>
 <summary><strong>Explore ROS 2 Packages, Custom Interfaces & Topic Graph</strong></summary>
 
 | Package | Contents | Role / Namespace |
 |---|---|---|
-| [`aura_interfaces`](ros2_ws/src/aura_interfaces/CMakeLists.txt) | `HumanState.msg`, `IntentionPrediction.msg`, `CollaborationDecision.msg`, `SafetyStatus.msg`, `EmergencyStop.srv`, `PlanCollaboration.action` | Typed ROS 2 contracts |
-| [`aura_description`](ros2_ws/src/aura_description/urdf/aura_workstation.urdf.xacro) | Xacro workstation + Panda URDF, `aura_panda.srdf`, `ompl_planning.yaml`, `ros2_controllers.yaml` | MoveIt 2 & Gazebo description |
-| [`aura_simulation`](ros2_ws/src/aura_simulation/aura_simulation/mujoco_ros2_bridge.py) | `mujoco_ros2_bridge` publishing `/sim/aura/joint_states`, `/sim/aura/raw_human_obs` and subscribing `/sim/aura/panda_arm_controller/joint_trajectory` | Physics bridge |
-| [`aura_perception`](ros2_ws/src/aura_perception/aura_perception/perception_node.py) | `perception_node` mapping `/sim/aura/raw_human_obs` → `/sim/aura/human_state` | Causal perception node |
-| [`aura_prediction`](ros2_ws/src/aura_prediction/aura_prediction/prediction_node.py) | `prediction_node` loading `st_transformer_best.pt` (`Window=30`) → `/sim/aura/intention_prediction` | Probabilistic ML node |
-| [`aura_robot_control`](ros2_ws/src/aura_robot_control/aura_robot_control/collaboration_safety_node.py) | `collaboration_safety_node` publishing `/sim/aura/safety_status`, `/sim/aura/collaboration_decision` & serving `/sim/aura/emergency_stop` | Decision + Safety firewall |
-| [`aura_bringup`](ros2_ws/src/aura_bringup/launch/aura_sim.launch.py) | `aura_sim.launch.py` launching all `/sim/aura` nodes with selectable `scenario_id` | Unified bringup |
+| [`mayb_interfaces`](ros2_ws/src/mayb_interfaces/CMakeLists.txt) | `HumanState.msg`, `IntentionPrediction.msg`, `CollaborationDecision.msg`, `SafetyStatus.msg`, `EmergencyStop.srv`, `PlanCollaboration.action` | Typed ROS 2 contracts |
+| [`mayb_description`](ros2_ws/src/mayb_description/urdf/mayb_workstation.urdf.xacro) | Xacro workstation + Panda URDF, `mayb_panda.srdf`, `ompl_planning.yaml`, `ros2_controllers.yaml` | MoveIt 2 & Gazebo description |
+| [`mayb_simulation`](ros2_ws/src/mayb_simulation/mayb_simulation/mujoco_ros2_bridge.py) | `mujoco_ros2_bridge` publishing `/sim/mayb/joint_states`, `/sim/mayb/raw_human_obs` and subscribing `/sim/mayb/panda_arm_controller/joint_trajectory` | Physics bridge |
+| [`mayb_perception`](ros2_ws/src/mayb_perception/mayb_perception/perception_node.py) | `perception_node` mapping `/sim/mayb/raw_human_obs` → `/sim/mayb/human_state` | Causal perception node |
+| [`mayb_prediction`](ros2_ws/src/mayb_prediction/mayb_prediction/prediction_node.py) | `prediction_node` loading `st_transformer_best.pt` (`Window=30`) → `/sim/mayb/intention_prediction` | Probabilistic ML node |
+| [`mayb_robot_control`](ros2_ws/src/mayb_robot_control/mayb_robot_control/collaboration_safety_node.py) | `collaboration_safety_node` publishing `/sim/mayb/safety_status`, `/sim/mayb/collaboration_decision` & serving `/sim/mayb/emergency_stop` | Decision + Safety firewall |
+| [`mayb_bringup`](ros2_ws/src/mayb_bringup/launch/mayb_sim.launch.py) | `mayb_sim.launch.py` launching all `/sim/mayb` nodes with selectable `scenario_id` | Unified bringup |
 
 </details>
 
@@ -484,9 +484,9 @@ The [`ros2_ws/src/`](ros2_ws/src/) workspace mirrors AURA's modular separation i
 ## 🗂️ Repository Layout
 
 ```text
-AURA/
-├── configs/aura_default.yaml       # Simulation, perception, prediction, decision, safety & training config
-├── datasets/processed/             # Actor-disjoint aura_{train,val,test}.npz (13,673 / 2,793 / 3,418 windows)
+MayB/
+├── configs/mayb_default.yaml       # Simulation, perception, prediction, decision, safety & training config
+├── datasets/processed/             # Actor-disjoint mayb_{train,val,test}.npz (13,673 / 2,793 / 3,418 windows)
 ├── dashboard/                      # React 18 + TypeScript + Vite + Tailwind + Three.js R&D Console
 ├── docker/                         # Ubuntu 24.04 + ROS 2 Jazzy + MoveIt 2 + Gazebo Harmonic container
 ├── docs/                           # Architecture, methodology, model card, safety, experiments & dev log
@@ -494,7 +494,7 @@ AURA/
 ├── models/
 │   ├── checkpoints/                # Trained & temperature-calibrated {gru,tcn,st_transformer}_best.pt
 │   └── robots/franka_emika_panda/  # Vendored Apache-2.0 Panda MJCF & STL/OBJ meshes + generated scene
-├── ros2_ws/src/                    # 7 ROS 2 Jazzy packages (aura_interfaces .. aura_bringup)
+├── ros2_ws/src/                    # 7 ROS 2 Jazzy packages (mayb_interfaces .. mayb_bringup)
 ├── scripts/                        # install.ps1, inspect_env.py, verify_deps.py, train/eval/demo/launch
 ├── src/
 │   ├── common/                     # Pydantic schemas, YAML config loader, JSON structured logger
@@ -503,7 +503,7 @@ AURA/
 │   ├── decision/                   # Uncertainty-aware CollaborationDecisionEngine & task state machine
 │   ├── safety/                     # Independent ISO/TS 15066 SafetySupervisor & E-stop recovery
 │   ├── simulation/                 # MuJoCo scene builder, FK/Jacobians/DLS IK, RRT-Connect, human & scenarios
-│   ├── collaboration/              # Closed-loop AuraOrchestrator
+│   ├── collaboration/              # Closed-loop MayBOrchestrator
 │   ├── evaluation/                 # Calibration, lead-time, ablation & closed-loop benchmark runners
 │   └── monitoring/                 # FastAPI REST + 20 Hz WebSocket server + static UI host
 └── tests/                          # Unit (19), simulation (2), integration (2), end-to-end (1) -> 24 tests
@@ -515,16 +515,16 @@ AURA/
 ## 🛠️ Interactive FAQ & Troubleshooting
 
 <details>
-<summary><strong>Q: Does AURA work on Windows without installing ROS 2 or Docker?</strong></summary>
+<summary><strong>Q: Does MayB work on Windows without installing ROS 2 or Docker?</strong></summary>
 
-**Yes.** The primary MuJoCo + PyTorch + 7-DOF DLS IK + RRT-Connect + FastAPI + Three.js console runs 100% natively on Windows 11 with Python 3.12 (`scripts/launch_aura.py`). Docker is only needed if you want to run the ROS 2 Jazzy + Gazebo Harmonic + MoveIt 2 launch configuration in [`ros2_ws/`](ros2_ws/src/).
+**Yes.** The primary MuJoCo + PyTorch + 7-DOF DLS IK + RRT-Connect + FastAPI + Three.js console runs 100% natively on Windows 11 with Python 3.12 (`scripts/launch_mayb.py`). Docker is only needed if you want to run the ROS 2 Jazzy + Gazebo Harmonic + MoveIt 2 launch configuration in [`ros2_ws/`](ros2_ws/src/).
 
 </details>
 
 <details>
 <summary><strong>Q: How do I change the default model or safety thresholds without editing Python code?</strong></summary>
 
-- **Permanently:** Edit [`configs/aura_default.yaml`](configs/aura_default.yaml) (`prediction.model_type`, `decision.confidence_threshold`, `decision.max_uncertainty_threshold`, `safety.min_human_separation_m`, etc.).
+- **Permanently:** Edit [`configs/mayb_default.yaml`](configs/mayb_default.yaml) (`prediction.model_type`, `decision.confidence_threshold`, `decision.max_uncertainty_threshold`, `safety.min_human_separation_m`, etc.).
 - **Live while running:** Adjust the sliders directly in the Console UI or send `POST /api/config/update` with `{"model_type": "tcn", "confidence_threshold": 0.72, "stability_ticks": 3}`.
 
 </details>
@@ -537,9 +537,9 @@ AURA/
 </details>
 
 <details>
-<summary><strong>Q: Can AURA control a physical Franka Emika Panda arm?</strong></summary>
+<summary><strong>Q: Can MayB control a physical Franka Emika Panda arm?</strong></summary>
 
-Not directly. AURA intentionally isolates itself to `/sim/aura` with zero hardware drivers or Franka Control Interface (FCI) bridges. Any physical transfer would require independent hardware safety certification, physical perception calibration, and formal validation beyond simulation.
+Not directly. MayB intentionally isolates itself to `/sim/mayb` with zero hardware drivers or Franka Control Interface (FCI) bridges. Any physical transfer would require independent hardware safety certification, physical perception calibration, and formal validation beyond simulation.
 
 </details>
 

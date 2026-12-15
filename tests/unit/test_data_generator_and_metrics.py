@@ -63,10 +63,10 @@ def test_external_dataset_adapters(tmp_path) -> None:
     a_csv.write_text("video,start_frame,stop_frame,verb,noun\nv1,10,55,pick up,wheel\n", encoding="utf-8")
     a_recs = load_assembly101_annotations(a_csv)
     assert len(a_recs) == 1
-    assert a_recs[0]["aura_mapped_action"] == ActionLabel.PICK_UP_OBJECT.value
+    assert a_recs[0]["mayb_mapped_action"] == ActionLabel.PICK_UP_OBJECT.value
 
     e_csv = tmp_path / "epic.csv"
     e_csv.write_text("narration_id,start_timestamp,stop_timestamp,verb\nn1,00:01,00:03,put\n", encoding="utf-8")
     e_recs = load_epic_kitchens_annotations(e_csv)
     assert len(e_recs) == 1
-    assert e_recs[0]["aura_mapped_action"] == ActionLabel.PLACE_OBJECT.value
+    assert e_recs[0]["mayb_mapped_action"] == ActionLabel.PLACE_OBJECT.value

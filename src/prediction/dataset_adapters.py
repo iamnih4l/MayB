@@ -34,7 +34,7 @@ EPIC_KITCHENS_VERB_MAP: dict[str, ActionLabel] = {
 
 
 def load_assembly101_annotations(csv_path: str | Path, limit: int = 500) -> list[dict[str, Any]]:
-    """Parse an Assembly101-formatted annotation CSV into AURA metadata records."""
+    """Parse an Assembly101-formatted annotation CSV into MayB metadata records."""
     path = Path(csv_path)
     if not path.exists():
         return []
@@ -55,14 +55,14 @@ def load_assembly101_annotations(csv_path: str | Path, limit: int = 500) -> list
                     "stop_frame": int(row.get("stop_frame", 0)),
                     "raw_verb": verb,
                     "raw_noun": (row.get("noun") or "").strip().lower(),
-                    "aura_mapped_action": mapped.value,
+                    "mayb_mapped_action": mapped.value,
                 }
             )
     return records
 
 
 def load_epic_kitchens_annotations(csv_path: str | Path, limit: int = 500) -> list[dict[str, Any]]:
-    """Parse an EPIC-KITCHENS-100 annotation CSV into AURA metadata records."""
+    """Parse an EPIC-KITCHENS-100 annotation CSV into MayB metadata records."""
     path = Path(csv_path)
     if not path.exists():
         return []
@@ -82,7 +82,7 @@ def load_epic_kitchens_annotations(csv_path: str | Path, limit: int = 500) -> li
                     "start_timestamp": row.get("start_timestamp", ""),
                     "stop_timestamp": row.get("stop_timestamp", ""),
                     "raw_verb": verb,
-                    "aura_mapped_action": mapped.value,
+                    "mayb_mapped_action": mapped.value,
                 }
             )
     return records

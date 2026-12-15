@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from src.common.config import AuraConfig, load_config
+from src.common.config import MayBConfig, load_config
 from src.common.logging_utils import get_logger
 from src.common.schemas import (
     ActionLabel,
@@ -18,7 +18,7 @@ from src.common.schemas import (
     SceneState,
 )
 
-logger = get_logger("aura.decision")
+logger = get_logger("mayb.decision")
 
 ASSISTABLE_TARGETS = {
     ObjectTarget.SCREWDRIVER,
@@ -39,7 +39,7 @@ PROACTIVE_ACTIONS = {
 class CollaborationDecisionEngine:
     """Evaluates probabilistic predictions, scene availability, and safety to command the robot."""
 
-    config: AuraConfig = field(default_factory=load_config)
+    config: MayBConfig = field(default_factory=load_config)
     task_state: RobotTaskState = RobotTaskState.IDLE
     active_target: ObjectTarget = ObjectTarget.NONE
     _candidate_target: ObjectTarget = ObjectTarget.NONE

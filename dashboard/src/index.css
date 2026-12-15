@@ -16,15 +16,15 @@
   }
 }
 
-.aura-panel {
+.mayb-panel {
   @apply rounded-lg border border-[#222a36] bg-[#10141b]/95 backdrop-blur-sm;
 }
 
-.aura-panel-header {
+.mayb-panel-header {
   @apply flex items-center justify-between border-b border-[#1d2430] px-3.5 py-2.5;
 }
 
-.aura-label {
+.mayb-label {
   @apply text-[11px] font-medium uppercase tracking-wider text-slate-400;
 }
 

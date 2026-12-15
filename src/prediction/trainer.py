@@ -21,7 +21,7 @@ from src.perception.features import FEATURE_DIM
 from src.prediction.models import build_model
 from src.prediction.uncertainty import FeatureOODDetector, TemperatureScaler
 
-logger = get_logger("aura.prediction.trainer")
+logger = get_logger("mayb.prediction.trainer")
 
 
 def set_reproducible_seed(seed: int) -> None:

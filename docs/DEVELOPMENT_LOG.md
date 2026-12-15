@@ -1,18 +1,18 @@
-# AURA Development Log
+# MayB Development Log
 
-This log records implemented subsystems, verification runs, test results, and known environment constraints throughout AURA's engineering lifecycle.
+This log records implemented subsystems, verification runs, test results, and known environment constraints throughout MayB's engineering lifecycle.
 
 ---
 
 ## Phase 1 — Environment Inspection & Architecture Design
 - Inspected Windows 11 host (`Python 3.12.7`, `16` logical CPUs, `15.73 GB` RAM, `NVIDIA GeForce RTX 3060 Laptop GPU`, `Node.js v23.0.0`).
 - Created isolated virtual environment `.venv` and installed `mujoco 4.1.0`, `robot_descriptions 3.4.0`, `torch 2.15.0`, `scipy 1.18.1`, `pandas 3.1.2`, `scikit-learn 1.9.1`, `matplotlib 3.11.2`, `opencv-python 5.1.0`, `mediapipe 1.3.0`, `fastapi 0.165.2`, `uvicorn 0.56.0`, `websockets 17.4`, `pydantic 2.14.4`, `pytest 9.2.0`.
-- Authored `docs/architecture.md`, `docs/research_methodology.md`, `docs/safety.md`, `docs/installation.md`, `configs/aura_default.yaml`, and `scripts/inspect_env.py`.
+- Authored `docs/architecture.md`, `docs/research_methodology.md`, `docs/safety.md`, `docs/installation.md`, `configs/mayb_default.yaml`, and `scripts/inspect_env.py`.
 
 ## Phase 2 — Physics Simulation & 7-DOF Robotics Control
 - Vendored Apache-2.0 Franka Emika Panda MJCF & mesh assets (`models/robots/franka_emika_panda/`).
 - Built collaborative workstation MJCF compiler (`src/simulation/workstation_mjcf.py`) with gravity (`-9.81 m/s²`), table, handover zone, interactive rigid bodies (`red_component`, `blue_component`, `screwdriver`, `tool_container`, `assembly_platform`), and 9 articulated human mocap bodies.
-- Implemented exact MuJoCo FK, geometric Jacobians, Damped Least Squares 7-DOF IK (`src/simulation/kinematics.py`), bidirectional `RRTConnectPlanner` with shortcutting & minimum-jerk resampling (`src/simulation/motion_planner.py`), and `AuraMujocoSimulator` (`src/simulation/mujoco_env.py`).
+- Implemented exact MuJoCo FK, geometric Jacobians, Damped Least Squares 7-DOF IK (`src/simulation/kinematics.py`), bidirectional `RRTConnectPlanner` with shortcutting & minimum-jerk resampling (`src/simulation/motion_planner.py`), and `MayBMujocoSimulator` (`src/simulation/mujoco_env.py`).
 - Verified MuJoCo simulation & physical pick-and-transport to handover zone via `tests/simulation/test_mujoco_kinematics_and_manipulation.py`.
 
 ## Phase 3 & 4 — Human Collaborator & Causal Perception
@@ -28,10 +28,10 @@ This log records implemented subsystems, verification runs, test results, and kn
 - Implemented uncertainty-aware `CollaborationDecisionEngine` (`src/decision/collaboration_manager.py`) with warm-up gating, temporal consistency filter, and intention-reversal replanning.
 - Implemented independent `SafetySupervisor` (`src/safety/supervisor.py`) with ISO/TS 15066 separation monitoring, workspace bounds, joint/velocity/acceleration checks, E-stop, and recovery.
 - Resolved closed-loop trajectory queue synchronization during slow-zone scaling, tabletop grasp clearance margins (`ee_z` vs fingertip pad height), and handover zone spatial separation (`[0.48, 0.0, 0.56]`).
-- Connected full closed-loop `AuraOrchestrator` (`src/collaboration/orchestrator.py`) driving MuJoCo from live trained model predictions.
+- Connected full closed-loop `MayBOrchestrator` (`src/collaboration/orchestrator.py`) driving MuJoCo from live trained model predictions.
 
 ## Phase 8 — ROS 2 Workspace, FastAPI Backend & React/Three.js Dashboard
-- Implemented `ros2_ws/src/` (`aura_interfaces`, `aura_description`, `aura_perception`, `aura_prediction`, `aura_robot_control`, `aura_simulation`, `aura_bringup`) and `docker/Dockerfile.ros2`.
+- Implemented `ros2_ws/src/` (`mayb_interfaces`, `mayb_description`, `mayb_perception`, `mayb_prediction`, `mayb_robot_control`, `mayb_simulation`, `mayb_bringup`) and `docker/Dockerfile.ros2`.
 - Built FastAPI + WebSocket backend (`src/monitoring/server.py`) and React + TypeScript + Vite + Tailwind + Three.js Research Console (`dashboard/dist/`) incorporating 21st.dev `StatusBadge` patterns.
 
 ## Phase 9 & 10 — Research Evaluation & Full Validation

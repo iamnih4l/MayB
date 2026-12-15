@@ -1,4 +1,4 @@
-"""Headless end-to-end demonstration runner across all 5 AURA collaborative scenarios."""
+"""Headless end-to-end demonstration runner across all 5 MayB collaborative scenarios."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src.collaboration.orchestrator import AuraOrchestrator
+from src.collaboration.orchestrator import MayBOrchestrator
 from src.common.config import load_config
 from src.simulation.scenarios import SCENARIO_CATALOG
 
@@ -23,8 +23,8 @@ def main() -> None:
     if not ckpt.exists():
         ckpt = ROOT / "models" / "checkpoints" / "gru_best.pt"
 
-    orch = AuraOrchestrator(config=cfg, checkpoint_path=ckpt if ckpt.exists() else None)
-    print(f"AURA Closed-Loop Demo | Model: {orch.predictor.model_name} | Backend: MuJoCo 7-DOF Panda")
+    orch = MayBOrchestrator(config=cfg, checkpoint_path=ckpt if ckpt.exists() else None)
+    print(f"MayB Closed-Loop Demo | Model: {orch.predictor.model_name} | Backend: MuJoCo 7-DOF Panda")
 
     summary = []
     for idx, (scen_id, meta) in enumerate(SCENARIO_CATALOG.items()):

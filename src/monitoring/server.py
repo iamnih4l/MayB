@@ -13,12 +13,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from src.collaboration.orchestrator import AuraOrchestrator
+from src.collaboration.orchestrator import MayBOrchestrator
 from src.common.config import PROJECT_ROOT, load_config
 from src.common.logging_utils import get_logger
 from src.simulation.scenarios import SCENARIO_CATALOG
 
-logger = get_logger("aura.monitoring.server")
+logger = get_logger("mayb.monitoring.server")
 
 
 class StartSimRequest(BaseModel):
@@ -40,10 +40,10 @@ class UpdateConfigRequest(BaseModel):
     webcam_enabled: bool | None = None
 
 
-class AuraRuntimeState:
+class MayBRuntimeState:
     def __init__(self) -> None:
         self.config = load_config()
-        self.orchestrator = AuraOrchestrator(config=self.config)
+        self.orchestrator = MayBOrchestrator(config=self.config)
         self.clients: set[WebSocket] = set()
         self.latest_frame = self.orchestrator.reset_episode(
             scenario_id="scenario_01_anticipatory_handover",
@@ -85,7 +85,7 @@ class AuraRuntimeState:
 
 
 def create_app() -> FastAPI:
-    runtime = AuraRuntimeState()
+    runtime = MayBRuntimeState()
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
@@ -100,7 +100,7 @@ def create_app() -> FastAPI:
         runtime.orchestrator.set_webcam_mode(False)
 
     application = FastAPI(
-        title="AURA Robotics Research Console API",
+        title="MayB Robotics Research Console API",
         version="0.1.0",
         description="Real-time MuJoCo physics, temporal intention prediction, collaboration decision, and safety API.",
         lifespan=lifespan,
@@ -122,7 +122,7 @@ def create_app() -> FastAPI:
         return {
             "status": "ok",
             "mode": "simulation_only",
-            "ros2_namespace": runtime.config.system.get("ros2_namespace", "/sim/aura"),
+            "ros2_namespace": runtime.config.system.get("ros2_namespace", "/sim/mayb"),
             "active_model": runtime.orchestrator.predictor.model_name,
             "checkpoint_loaded": runtime.orchestrator.predictor.checkpoint_loaded,
             "available_models": available_models,

@@ -9,7 +9,7 @@ from src.common.config import PROJECT_ROOT
 
 PANDA_DIR = PROJECT_ROOT / "models" / "robots" / "franka_emika_panda"
 PANDA_XML_PATH = PANDA_DIR / "panda.xml"
-GENERATED_SCENE_PATH = PROJECT_ROOT / "models" / "robots" / "aura_workstation_generated.xml"
+GENERATED_SCENE_PATH = PROJECT_ROOT / "models" / "robots" / "mayb_workstation_generated.xml"
 
 
 def _sub(parent: ET.Element, tag: str, **attrib: str) -> ET.Element:
@@ -23,7 +23,7 @@ def build_workstation_xml(output_path: Path | None = None) -> Path:
 
     tree = ET.parse(PANDA_XML_PATH)
     root = tree.getroot()
-    root.set("model", "aura_workstation")
+    root.set("model", "mayb_workstation")
 
     compiler = root.find("compiler")
     if compiler is not None:

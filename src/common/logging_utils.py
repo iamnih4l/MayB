@@ -1,4 +1,4 @@
-"""Structured JSON-capable logger for AURA subsystems."""
+"""Structured JSON-capable logger for MayB subsystems."""
 
 from __future__ import annotations
 

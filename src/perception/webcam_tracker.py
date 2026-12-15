@@ -19,7 +19,7 @@ import numpy as np
 from src.common.config import PROJECT_ROOT
 from src.common.logging_utils import get_logger
 
-logger = get_logger("aura.perception.webcam")
+logger = get_logger("mayb.perception.webcam")
 
 POSE_TASK_URL = (
     "https://storage.googleapis.com/mediapipe-models/"

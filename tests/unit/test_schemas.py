@@ -1,4 +1,4 @@
-"""Unit tests for AURA validated schemas."""
+"""Unit tests for MayB validated schemas."""
 
 from __future__ import annotations
 

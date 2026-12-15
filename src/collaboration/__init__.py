@@ -1,5 +1,5 @@
-"""Closed-loop human-robot collaboration orchestrator for AURA."""
+"""Closed-loop human-robot collaboration orchestrator for MayB."""
 
-from src.collaboration.orchestrator import AuraOrchestrator
+from src.collaboration.orchestrator import MayBOrchestrator
 
-__all__ = ["AuraOrchestrator"]
+__all__ = ["MayBOrchestrator"]

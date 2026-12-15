@@ -1,6 +1,6 @@
 import React from "react";
 import { Activity, AlertTriangle, BrainCircuit } from "lucide-react";
-import { TelemetryFrame } from "@/types/aura";
+import { TelemetryFrame } from "@/types/mayb";
 
 interface PredictionPanelProps {
   frame: TelemetryFrame | null;
@@ -27,8 +27,8 @@ export const PredictionPanel: React.FC<PredictionPanelProps> = ({ frame, history
   };
 
   return (
-    <div className="aura-panel flex flex-col">
-      <div className="aura-panel-header">
+    <div className="mayb-panel flex flex-col">
+      <div className="mayb-panel-header">
         <div className="flex items-center gap-2">
           <BrainCircuit className="h-4 w-4 text-violet-400" />
           <span className="text-xs font-semibold tracking-wide text-slate-200">
@@ -43,7 +43,7 @@ export const PredictionPanel: React.FC<PredictionPanelProps> = ({ frame, history
       <div className="space-y-3 p-3.5 text-xs">
         <div className="grid grid-cols-3 gap-2">
           <div className="col-span-2 rounded border border-[#1d2532] bg-[#0c1017] p-2.5">
-            <div className="aura-label">Predicted Next Action & Target</div>
+            <div className="mayb-label">Predicted Next Action & Target</div>
             <div className="mt-1 flex flex-wrap items-baseline gap-2">
               <span className="font-mono text-sm font-semibold text-sky-300">
                 {pred?.predicted_action ?? "--"}
@@ -60,7 +60,7 @@ export const PredictionPanel: React.FC<PredictionPanelProps> = ({ frame, history
           </div>
 
           <div className="rounded border border-[#1d2532] bg-[#0c1017] p-2.5">
-            <div className="aura-label">Uncertainty</div>
+            <div className="mayb-label">Uncertainty</div>
             <div
               className={`mt-1 font-mono text-lg font-bold tabular-nums ${
                 (pred?.uncertainty ?? 0) > 0.52 ? "text-amber-400" : "text-emerald-400"
@@ -82,7 +82,7 @@ export const PredictionPanel: React.FC<PredictionPanelProps> = ({ frame, history
         )}
 
         <div>
-          <div className="aura-label mb-1.5">Top-K Action Probabilities</div>
+          <div className="mayb-label mb-1.5">Top-K Action Probabilities</div>
           <div className="space-y-1.5">
             {(pred?.top_k_actions ?? []).map((item) => (
               <div key={item.action} className="flex items-center gap-2">

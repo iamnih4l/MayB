@@ -1,4 +1,4 @@
-"""Validated Pydantic schemas shared across AURA perception, prediction, decision, safety, simulation, and monitoring."""
+"""Validated Pydantic schemas shared across MayB perception, prediction, decision, safety, simulation, and monitoring."""
 
 from __future__ import annotations
 

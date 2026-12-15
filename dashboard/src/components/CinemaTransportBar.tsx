@@ -10,7 +10,7 @@ import {
   VideoOff,
   X,
 } from "lucide-react";
-import { HealthInfo, TelemetryFrame } from "@/types/aura";
+import { HealthInfo, TelemetryFrame } from "@/types/mayb";
 
 interface CinemaTransportBarProps {
   health: HealthInfo | null;
@@ -120,7 +120,7 @@ export const CinemaTransportBar: React.FC<CinemaTransportBarProps> = ({
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="aura-label mb-1 block">Predictor</label>
+                <label className="mayb-label mb-1 block">Predictor</label>
                 <select
                   value={health?.active_model ?? "st_transformer"}
                   onChange={(e) => onModelChange(e.target.value)}
@@ -134,7 +134,7 @@ export const CinemaTransportBar: React.FC<CinemaTransportBarProps> = ({
                 </select>
               </div>
               <div>
-                <label className="aura-label mb-1 block">Actor</label>
+                <label className="mayb-label mb-1 block">Actor</label>
                 <select
                   value={selectedActor}
                   onChange={(e) => onActorChange(e.target.value)}

@@ -1,14 +1,14 @@
-# AURA Technical Architecture
+# MayB Technical Architecture
 
 ## 1. System Overview
 
-**AURA (Anticipatory Understanding for Robotic Assistance)** implements a closed-loop anticipatory human-robot collaboration architecture:
+**MayB (Anticipatory Human-Robot Collaboration)** implements a closed-loop anticipatory human-robot collaboration architecture:
 
 ```
 PREDICT -> UNDERSTAND -> ANTICIPATE -> PLAN -> COLLABORATE
 ```
 
-Unlike reactive robotics pipelines that wait for explicit commands or physical trigger completion, AURA continuously extracts spatiotemporal human kinematic and object-relational evidence from partial observations, produces calibrated probabilistic predictions with epistemic and aleatoric uncertainty estimates, gates robotic action through an uncertainty-aware collaboration policy, plans collision-free 7-DOF trajectories in joint space, validates safety independently, and executes torque/position-controlled motion in a rigid-body MuJoCo physics simulator (with a parallel ROS 2 Jazzy + MoveIt 2 + Gazebo Harmonic workspace).
+Unlike reactive robotics pipelines that wait for explicit commands or physical trigger completion, MayB continuously extracts spatiotemporal human kinematic and object-relational evidence from partial observations, produces calibrated probabilistic predictions with epistemic and aleatoric uncertainty estimates, gates robotic action through an uncertainty-aware collaboration policy, plans collision-free 7-DOF trajectories in joint space, validates safety independently, and executes torque/position-controlled motion in a rigid-body MuJoCo physics simulator (with a parallel ROS 2 Jazzy + MoveIt 2 + Gazebo Harmonic workspace).
 
 ## 2. End-to-End Pipeline
 
@@ -36,16 +36,16 @@ flowchart TD
 |---|---|---|---|
 | Physics Simulator | `mujoco >= 3.2` + `robot_descriptions` (`panda_mj_description`) | Gazebo Harmonic (`gz-sim`) + `ros_gz_bridge` | Native prebuilt Windows x64 wheel with full rigid-body dynamics, gravity, contact friction, and Franka Panda 7-DOF + gripper; Gazebo Harmonic for ROS 2 Jazzy |
 | Kinematics & Planning | Custom 7-DOF MuJoCo FK + Damped Least Squares IK + RRT-Connect + Quintic C-Space Trajectories | MoveIt 2 (`moveit_ros_planning_interface`, OMPL) + `ros2_control` | True collision-checked joint-space planning without hardcoded joint keyframes on both runtimes |
-| Human Perception | Simulated upper-body keypoint stream + optional OpenCV/MediaPipe webcam tracker | `aura_perception` ROS 2 Python node (`rclpy`) | Deterministic physics-coupled human simulation + optional privacy-preserving local webcam mode |
-| Intention ML Engine | PyTorch 2.x (GRU, TCN, Spatio-Temporal Transformer) + Scikit-Learn calibration | `aura_prediction` ROS 2 node sharing `src/prediction` | Causal observation windows, zero scenario label leakage, probabilistic uncertainty |
-| Safety Supervisor | Independent `SafetySupervisor` module gating all joint commands | `aura_robot_control` safety monitor in `/sim/aura` namespace | Strict boundary separation: ML outputs never bypass physical/kinematic safety checks |
+| Human Perception | Simulated upper-body keypoint stream + optional OpenCV/MediaPipe webcam tracker | `mayb_perception` ROS 2 Python node (`rclpy`) | Deterministic physics-coupled human simulation + optional privacy-preserving local webcam mode |
+| Intention ML Engine | PyTorch 2.x (GRU, TCN, Spatio-Temporal Transformer) + Scikit-Learn calibration | `mayb_prediction` ROS 2 node sharing `src/prediction` | Causal observation windows, zero scenario label leakage, probabilistic uncertainty |
+| Safety Supervisor | Independent `SafetySupervisor` module gating all joint commands | `mayb_robot_control` safety monitor in `/sim/mayb` namespace | Strict boundary separation: ML outputs never bypass physical/kinematic safety checks |
 | Backend & UI | FastAPI + WebSockets + React 18 + TypeScript + Vite + Tailwind + Three.js | Connects via FastAPI WebSocket bridge | Real-time telemetry, 3D workstation digital twin, scenario & experiment control |
 
 ## 4. Scientific Non-Leakage & Boundary Guarantees
 
 1. **Strict Causal Observation Windows**: Feature extraction (`src/perception/features.py`) computes normalized upper-body poses, hand velocities/accelerations, object distances, approach rates, gaze-to-object alignments, and *already-completed* physical placement states strictly from timestamps $\le t$.
 2. **No Ground-Truth Leakage**: Scenario IDs, actor goal scripts, and future action labels live inside `HumanScenarioEngine._ground_truth_state` and are exposed *only* to `src/evaluation/` after inference. Neither `PerceptionEngine`, `IntentionPredictor`, nor `CollaborationDecisionEngine` ever reads ground-truth targets.
-3. **Simulation-Only Control Namespace**: All robot control messages and ROS 2 topics are scoped under `/sim/aura/*`; no physical robot hardware driver is included or exposed.
+3. **Simulation-Only Control Namespace**: All robot control messages and ROS 2 topics are scoped under `/sim/mayb/*`; no physical robot hardware driver is included or exposed.
 4. **Independent Safety Isolation**: `SafetySupervisor.validate_command(...)` inspects raw physical robot state, human proximity, workspace AABBs, joint limits, velocity/acceleration bounds, and active E-stop flags independently of prediction confidence.
 
 ## 5. Technical Risk Assessment & Mitigations

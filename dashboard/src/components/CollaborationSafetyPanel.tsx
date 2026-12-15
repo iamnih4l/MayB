@@ -1,6 +1,6 @@
 import React from "react";
 import { Cpu, ShieldAlert, ShieldCheck } from "lucide-react";
-import { TelemetryFrame } from "@/types/aura";
+import { TelemetryFrame } from "@/types/mayb";
 
 interface CollaborationSafetyPanelProps {
   frame: TelemetryFrame | null;
@@ -25,8 +25,8 @@ export const CollaborationSafetyPanel: React.FC<CollaborationSafetyPanelProps> =
           : "text-sky-300";
 
   return (
-    <div className="aura-panel flex flex-col">
-      <div className="aura-panel-header">
+    <div className="mayb-panel flex flex-col">
+      <div className="mayb-panel-header">
         <div className="flex items-center gap-2">
           <Cpu className="h-4 w-4 text-emerald-400" />
           <span className="text-xs font-semibold tracking-wide text-slate-200">
@@ -41,7 +41,7 @@ export const CollaborationSafetyPanel: React.FC<CollaborationSafetyPanelProps> =
       <div className="space-y-3 p-3.5 text-xs">
         <div className="rounded border border-[#1d2532] bg-[#0c1017] p-2.5">
           <div className="flex items-center justify-between">
-            <span className="aura-label">Active Robot Decision</span>
+            <span className="mayb-label">Active Robot Decision</span>
             <span className="font-mono text-[11px] text-slate-400 tabular-nums">
               Stability {dec?.stability_count ?? 0}/{stabilityTarget}
             </span>
@@ -97,7 +97,7 @@ export const CollaborationSafetyPanel: React.FC<CollaborationSafetyPanelProps> =
 
         {/* 7-DOF Joint State Telemetry */}
         <div>
-          <div className="aura-label mb-1">Franka Panda 7-DOF Joint Positions (rad)</div>
+          <div className="mayb-label mb-1">Franka Panda 7-DOF Joint Positions (rad)</div>
           <div className="grid grid-cols-7 gap-1 font-mono text-[10px] tabular-nums">
             {qpos.map((q, idx) => (
               <div key={idx} className="rounded border border-[#1d2532] bg-[#0c1017] px-1 py-1 text-center">

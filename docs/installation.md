@@ -1,4 +1,4 @@
-# AURA Installation & Setup Guide
+# MayB Installation & Setup Guide
 
 ## 1. Prerequisites
 - **Native Runtime (Windows 11 / Linux / macOS)**:
@@ -37,10 +37,10 @@ cd ..
 .venv\Scripts\python.exe scripts/evaluate_research.py
 ```
 
-## 5. Launch Full AURA System (Backend + Physics Sim + Dashboard)
+## 5. Launch Full MayB System (Backend + Physics Sim + Dashboard)
 
 ```powershell
-.venv\Scripts\python.exe scripts/launch_aura.py
+.venv\Scripts\python.exe scripts/launch_mayb.py
 ```
 Then open `http://127.0.0.1:5173` (or the backend-served UI port printed in the console).
 
@@ -55,5 +55,5 @@ cd ros2_ws
 rosdep install --from-paths src --ignore-src -r -y
 colcon build --symlink-install
 source install/setup.bash
-ros2 launch aura_bringup aura_sim.launch.py
+ros2 launch mayb_bringup mayb_sim.launch.py
 ```

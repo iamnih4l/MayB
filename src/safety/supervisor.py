@@ -12,11 +12,11 @@ from typing import Callable, Iterable, Sequence
 
 import numpy as np
 
-from src.common.config import AuraConfig, load_config
+from src.common.config import MayBConfig, load_config
 from src.common.logging_utils import get_logger
 from src.common.schemas import HumanState, SafetyValidationResult, SceneState
 
-logger = get_logger("aura.safety")
+logger = get_logger("mayb.safety")
 
 # Official Franka Emika Panda 7-DOF joint limits (radians)
 PANDA_Q_MIN = np.array([-2.8973, -1.7628, -2.8973, -3.0718, -2.8973, -0.0175, -2.8973], dtype=np.float64)
@@ -27,7 +27,7 @@ PANDA_Q_MAX = np.array([2.8973, 1.7628, 2.8973, -0.0698, 2.8973, 3.7525, 2.8973]
 class SafetySupervisor:
     """Enforces physical safety invariants independently of AI predictions."""
 
-    config: AuraConfig = field(default_factory=load_config)
+    config: MayBConfig = field(default_factory=load_config)
     estop_active: bool = False
     intervention_count: int = 0
     _prev_cmd_qvel: np.ndarray = field(default_factory=lambda: np.zeros(7, dtype=np.float64))

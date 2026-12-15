@@ -466,46 +466,46 @@
   },
   "models": {
     "gru": {
-      "top1_accuracy": 0.9111,
+      "top1_accuracy": 0.9119,
       "top5_accuracy": 1.0,
-      "target_object_accuracy": 0.9435,
-      "macro_precision": 0.901,
-      "macro_recall": 0.8842,
-      "macro_f1": 0.8878,
-      "brier_score": 0.1284,
-      "ece": 0.0288,
-      "tta_mae_sec": 0.1878,
-      "tta_rmse_sec": 0.2522,
-      "false_anticipations_per_min": 41.077,
+      "target_object_accuracy": 0.9456,
+      "macro_precision": 0.9011,
+      "macro_recall": 0.8851,
+      "macro_f1": 0.8885,
+      "brier_score": 0.1279,
+      "ece": 0.0262,
+      "tta_mae_sec": 0.1885,
+      "tta_rmse_sec": 0.2526,
+      "false_anticipations_per_min": 41.428,
       "mean_prediction_lead_time_sec": 0.7651,
       "confusion_matrix": [
         [
-          333,
-          12,
+          335,
+          10,
           0,
-          4,
+          5,
           5,
           1,
-          11,
+          10,
           0,
           0
         ],
         [
-          79,
-          190,
-          7,
+          78,
+          191,
+          8,
           0,
           0,
-          2,
+          1,
           0,
           0,
           0
         ],
         [
           0,
-          7,
+          8,
           455,
-          4,
+          3,
           0,
           9,
           0,
@@ -513,13 +513,13 @@
           0
         ],
         [
-          3,
+          2,
           0,
           10,
-          278,
-          3,
+          277,
+          4,
           0,
-          8,
+          9,
           0,
           0
         ],
@@ -537,35 +537,35 @@
         [
           3,
           3,
-          3,
+          1,
           0,
           0,
-          285,
+          288,
           0,
-          18,
+          17,
           0
         ],
         [
-          8,
+          9,
           0,
           0,
           0,
           0,
           0,
-          99,
+          98,
           0,
           0
         ],
         [
           0,
           0,
-          4,
+          5,
           0,
           0,
           1,
           0,
-          1052,
-          0
+          1050,
+          1
         ],
         [
           0,
@@ -575,8 +575,8 @@
           0,
           0,
           0,
-          31,
-          249
+          30,
+          250
         ]
       ],
       "action_labels": [
@@ -601,114 +601,114 @@
       "horizon_breakdown": {
         "0.2-0.8s": {
           "count": 1816,
-          "top1_accuracy": 0.864,
-          "macro_f1": 0.8434,
-          "target_accuracy": 0.9488
+          "top1_accuracy": 0.8673,
+          "macro_f1": 0.8469,
+          "target_accuracy": 0.9499
         },
         "0.8-1.5s": {
           "count": 1389,
-          "top1_accuracy": 0.9669,
-          "macro_f1": 0.9449,
-          "target_accuracy": 0.9359
+          "top1_accuracy": 0.9662,
+          "macro_f1": 0.9434,
+          "target_accuracy": 0.9381
         },
         "1.5-2.2s": {
           "count": 213,
-          "top1_accuracy": 0.9484,
-          "macro_f1": 0.7314,
-          "target_accuracy": 0.9484
+          "top1_accuracy": 0.939,
+          "macro_f1": 0.7261,
+          "target_accuracy": 0.9577
         }
       },
-      "mean_uncertainty": 0.1061,
-      "mean_ood_score": 0.0026
+      "mean_uncertainty": 0.1059,
+      "mean_ood_score": 0.0027
     },
     "tcn": {
-      "top1_accuracy": 0.9128,
+      "top1_accuracy": 0.9111,
       "top5_accuracy": 0.9997,
-      "target_object_accuracy": 0.9485,
-      "macro_precision": 0.9002,
-      "macro_recall": 0.8934,
-      "macro_f1": 0.8952,
-      "brier_score": 0.1377,
-      "ece": 0.0198,
-      "tta_mae_sec": 0.1988,
-      "tta_rmse_sec": 0.2744,
-      "false_anticipations_per_min": 38.268,
+      "target_object_accuracy": 0.9465,
+      "macro_precision": 0.8971,
+      "macro_recall": 0.8925,
+      "macro_f1": 0.8926,
+      "brier_score": 0.1359,
+      "ece": 0.0173,
+      "tta_mae_sec": 0.1995,
+      "tta_rmse_sec": 0.2752,
+      "false_anticipations_per_min": 36.161,
       "mean_prediction_lead_time_sec": 0.7651,
       "confusion_matrix": [
         [
-          319,
+          316,
           22,
           0,
           0,
+          11,
+          5,
           12,
-          3,
-          10,
           0,
           0
         ],
         [
-          30,
-          227,
+          32,
+          226,
           17,
           0,
           0,
-          4,
+          3,
           0,
           0,
           0
         ],
         [
           0,
-          5,
-          463,
           4,
+          461,
+          6,
           0,
           6,
           0,
-          27,
+          28,
           0
         ],
         [
           14,
           0,
-          9,
-          265,
-          10,
-          0,
-          4,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
+          8,
+          263,
+          11,
           0,
           6,
-          186,
-          2,
-          17,
           0,
           0
         ],
         [
-          2,
-          2,
-          7,
+          1,
           0,
-          3,
-          281,
+          0,
+          7,
+          183,
+          2,
+          18,
+          0,
+          0
+        ],
+        [
+          1,
+          2,
+          6,
+          0,
+          1,
+          285,
           0,
           17,
           0
         ],
         [
-          7,
+          6,
           0,
           0,
-          2,
+          1,
           0,
           0,
-          98,
+          100,
           0,
           0
         ],
@@ -724,7 +724,7 @@
           2
         ],
         [
-          1,
+          2,
           0,
           0,
           0,
@@ -732,7 +732,7 @@
           0,
           0,
           32,
-          247
+          246
         ]
       ],
       "action_labels": [
@@ -757,37 +757,37 @@
       "horizon_breakdown": {
         "0.2-0.8s": {
           "count": 1816,
-          "top1_accuracy": 0.8728,
-          "macro_f1": 0.8555,
-          "target_accuracy": 0.9499
+          "top1_accuracy": 0.8711,
+          "macro_f1": 0.8534,
+          "target_accuracy": 0.9471
         },
         "0.8-1.5s": {
           "count": 1389,
-          "top1_accuracy": 0.9669,
-          "macro_f1": 0.9534,
-          "target_accuracy": 0.9474
+          "top1_accuracy": 0.9662,
+          "macro_f1": 0.953,
+          "target_accuracy": 0.9453
         },
         "1.5-2.2s": {
           "count": 213,
-          "top1_accuracy": 0.9014,
-          "macro_f1": 0.6963,
-          "target_accuracy": 0.9437
+          "top1_accuracy": 0.892,
+          "macro_f1": 0.6895,
+          "target_accuracy": 0.9484
         }
       },
-      "mean_uncertainty": 0.1051,
-      "mean_ood_score": 0.0036
+      "mean_uncertainty": 0.1045,
+      "mean_ood_score": 0.0039
     },
     "st_transformer": {
-      "top1_accuracy": 0.9143,
-      "top5_accuracy": 0.9997,
-      "target_object_accuracy": 0.9473,
-      "macro_precision": 0.904,
-      "macro_recall": 0.8845,
-      "macro_f1": 0.891,
-      "brier_score": 0.1301,
-      "ece": 0.0172,
-      "tta_mae_sec": 0.1717,
-      "tta_rmse_sec": 0.2445,
+      "top1_accuracy": 0.9154,
+      "top5_accuracy": 0.9994,
+      "target_object_accuracy": 0.947,
+      "macro_precision": 0.9053,
+      "macro_recall": 0.889,
+      "macro_f1": 0.8939,
+      "brier_score": 0.1296,
+      "ece": 0.0169,
+      "tta_mae_sec": 0.1714,
+      "tta_rmse_sec": 0.2431,
       "false_anticipations_per_min": 35.81,
       "mean_prediction_lead_time_sec": 0.7651,
       "confusion_matrix": [
@@ -795,31 +795,31 @@
           333,
           10,
           0,
-          4,
-          5,
           3,
+          5,
+          4,
           11,
           0,
           0
         ],
         [
-          50,
-          201,
-          23,
+          48,
+          203,
+          22,
           0,
           0,
-          4,
+          5,
           0,
           0,
           0
         ],
         [
           0,
-          2,
-          468,
+          3,
+          464,
           2,
           0,
-          5,
+          8,
           0,
           28,
           0
@@ -827,8 +827,8 @@
         [
           6,
           0,
-          14,
-          274,
+          13,
+          275,
           4,
           0,
           4,
@@ -858,26 +858,26 @@
           0
         ],
         [
-          12,
+          9,
           0,
           0,
-          3,
+          2,
           0,
           0,
-          92,
+          96,
           0,
           0
         ],
         [
           0,
           2,
-          7,
+          6,
           0,
           0,
-          2,
+          3,
           0,
-          1045,
-          1
+          1046,
+          0
         ],
         [
           0,
@@ -913,20 +913,20 @@
       "horizon_breakdown": {
         "0.2-0.8s": {
           "count": 1816,
-          "top1_accuracy": 0.8717,
-          "macro_f1": 0.8503,
-          "target_accuracy": 0.9438
+          "top1_accuracy": 0.8706,
+          "macro_f1": 0.8508,
+          "target_accuracy": 0.946
         },
         "0.8-1.5s": {
           "count": 1389,
-          "top1_accuracy": 0.9662,
-          "macro_f1": 0.9454,
-          "target_accuracy": 0.9474
+          "top1_accuracy": 0.9705,
+          "macro_f1": 0.9531,
+          "target_accuracy": 0.9438
         },
         "1.5-2.2s": {
           "count": 213,
           "top1_accuracy": 0.939,
-          "macro_f1": 0.7205,
+          "macro_f1": 0.7172,
           "target_accuracy": 0.9765
         }
       },

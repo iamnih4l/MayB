@@ -466,7 +466,7 @@ def generate_and_save_datasets(
     summary: dict[str, Any] = {"feature_dim": FEATURE_DIM, "window_size": window_size, "splits": {}}
     for split, count in [("train", train_episodes), ("val", val_episodes), ("test", test_episodes)]:
         data = generate_split_dataset(split=split, num_episodes=count, window_size=window_size, seed=seed)
-        npz_path = out / f"aura_{split}.npz"
+        npz_path = out / f"mayb_{split}.npz"
         np.savez_compressed(npz_path, **data)
         summary["splits"][split] = {
             "episodes": count,

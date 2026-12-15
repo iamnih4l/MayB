@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from src.collaboration.orchestrator import AuraOrchestrator
+from src.collaboration.orchestrator import MayBOrchestrator
 from src.common.config import PROJECT_ROOT, load_config
 from src.common.schemas import RobotDecisionType
 
@@ -22,7 +22,7 @@ def test_end_to_end_five_scenarios_behavior() -> None:
     ckpt = _best_available_checkpoint()
     assert ckpt is not None, "Expected at least one trained model checkpoint in models/checkpoints/"
 
-    orch = AuraOrchestrator(config=cfg, checkpoint_path=ckpt)
+    orch = MayBOrchestrator(config=cfg, checkpoint_path=ckpt)
 
     # Scenario 01: Anticipatory Handover -> must predict & dispatch handover
     orch.reset_episode("scenario_01_anticipatory_handover", actor_id="actor_10", seed=101, auto_run=True)

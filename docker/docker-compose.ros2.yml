@@ -1,14 +1,14 @@
 services:
-  aura_ros2_sim:
+  mayb_ros2_sim:
     build:
       context: ..
       dockerfile: docker/Dockerfile.ros2
-    container_name: aura_ros2_jazzy
+    container_name: mayb_ros2_jazzy
     environment:
       - DISPLAY=${DISPLAY:-:0}
       - ROS_DOMAIN_ID=42
-      - AURA_ROS2_NAMESPACE=/sim/aura
+      - MAYB_ROS2_NAMESPACE=/sim/mayb
     volumes:
-      - ../models:/workspace/aura/models:ro
-      - ../experiments:/workspace/aura/experiments
+      - ../models:/workspace/mayb/models:ro
+      - ../experiments:/workspace/mayb/experiments
     network_mode: host

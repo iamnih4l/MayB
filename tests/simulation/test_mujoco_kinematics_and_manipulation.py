@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import numpy as np
 
-from src.simulation.mujoco_env import AuraMujocoSimulator
+from src.simulation.mujoco_env import MayBMujocoSimulator
 
 
 def test_mujoco_workstation_loads_and_steps() -> None:
-    sim = AuraMujocoSimulator()
+    sim = MayBMujocoSimulator()
     state = sim.get_scene_state()
     assert len(state.robot_qpos) == 7
     assert "blue_component" in state.objects
@@ -25,7 +25,7 @@ def test_mujoco_workstation_loads_and_steps() -> None:
 
 
 def test_panda_fk_ik_and_rrt_connect_manipulation() -> None:
-    sim = AuraMujocoSimulator()
+    sim = MayBMujocoSimulator()
     target_pregrasp = np.array([0.38, 0.32, 0.56], dtype=np.float64)
     q_goal, ok, err = sim.kin.inverse_kinematics(target_pregrasp, q_init=sim.get_arm_qpos())
     assert ok is True

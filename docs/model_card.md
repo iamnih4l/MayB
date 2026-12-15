@@ -1,4 +1,4 @@
-# AURA Model Card — Temporal Intention Prediction Models
+# MayB Model Card — Temporal Intention Prediction Models
 
 ## Model Details
 - **Architectures**:

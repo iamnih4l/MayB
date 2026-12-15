@@ -1,4 +1,4 @@
-"""Evaluation metrics, baselines comparison, and ablation utilities for AURA."""
+"""Evaluation metrics, baselines comparison, and ablation utilities for MayB."""
 
 from src.evaluation.metrics import (
     compute_brier_score,

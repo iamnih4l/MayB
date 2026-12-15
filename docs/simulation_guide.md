@@ -1,4 +1,4 @@
-# AURA Simulation Guide
+# MayB Simulation Guide
 
 ## 1. Physics Engine & Robot Configuration
 - **Physics Engine**: Google DeepMind MuJoCo (`option timestep="0.0025"`, gravity `[0, 0, -9.81]`, `implicitfast` integrator, elliptic friction cones).
@@ -19,8 +19,8 @@
 - **Handover Zone**: `[0.58, 0.0, 0.56]` shared reachable region between robot and human collaborator.
 
 ## 3. Five Collaborative Demonstration Scenarios
-1. **`scenario_01_anticipatory_handover`**: Human starts reaching/orienting toward a component; AURA anticipates the target before explicit request and transports it to the handover zone.
-2. **`scenario_02_collaborative_assembly`**: Multi-stage assembly sequence where AURA tracks platform state and anticipates `blue_component` and `screwdriver` needs.
-3. **`scenario_03_ambiguous_intention`**: Human moves slowly and oscillates between objects with low commitment; AURA detects elevated entropy/low margin and withholds premature movement.
-4. **`scenario_04_intention_reversal`**: Human initiates reach toward `red_component` then reverses mid-trajectory to `blue_component`; AURA cancels and replans via RRT-Connect.
+1. **`scenario_01_anticipatory_handover`**: Human starts reaching/orienting toward a component; MayB anticipates the target before explicit request and transports it to the handover zone.
+2. **`scenario_02_collaborative_assembly`**: Multi-stage assembly sequence where MayB tracks platform state and anticipates `blue_component` and `screwdriver` needs.
+3. **`scenario_03_ambiguous_intention`**: Human moves slowly and oscillates between objects with low commitment; MayB detects elevated entropy/low margin and withholds premature movement.
+4. **`scenario_04_intention_reversal`**: Human initiates reach toward `red_component` then reverses mid-trajectory to `blue_component`; MayB cancels and replans via RRT-Connect.
 5. **`scenario_05_unfamiliar_movement`**: Out-of-distribution curved trajectories, speed variations, pauses, and partial occlusions trigger elevated uncertainty and OOD detection.

@@ -1,4 +1,4 @@
-# AURA Research Methodology
+# MayB Research Methodology
 
 ## 1. Central Research Question
 
@@ -6,7 +6,7 @@
 
 ## 2. Scientific Framing
 
-AURA explicitly rejects claims of "mind reading" or direct inference of private mental states. Instead, AURA models **anticipatory observable action inference**: estimating the probability distribution $P(a_{t+\tau}, o_{t+\tau} \mid X_{t-W+1:t})$ over upcoming physical actions and interaction objects from observable kinematics, spatial affordances, and completed task history.
+MayB explicitly rejects claims of "mind reading" or direct inference of private mental states. Instead, MayB models **anticipatory observable action inference**: estimating the probability distribution $P(a_{t+\tau}, o_{t+\tau} \mid X_{t-W+1:t})$ over upcoming physical actions and interaction objects from observable kinematics, spatial affordances, and completed task history.
 
 ## 3. Action & Object Taxonomy
 
@@ -37,7 +37,7 @@ AURA explicitly rejects claims of "mind reading" or direct inference of private 
 
 ### 4.2 Procedural Physics-Grounded Synthetic Dataset
 
-To train and evaluate closed-loop anticipation without memorizing five static scripts, AURA includes a procedural biomechanical trajectory generator (`src/simulation/data_generator.py`) that produces diverse episodes parameterized by:
+To train and evaluate closed-loop anticipation without memorizing five static scripts, MayB includes a procedural biomechanical trajectory generator (`src/simulation/data_generator.py`) that produces diverse episodes parameterized by:
 - **Disjoint Actor Profiles**: 12 distinct synthetic actors (varying arm reach scale, peak speed, reaction hesitation, left/right asymmetry, torso lean habits) partitioned strictly across `train` (actors 0–7), `val` (actors 8–9), and `test` (actors 10–11).
 - **Layout Perturbations**: Randomized initial $(x, y)$ positions of workstation objects within reachable regions.
 - **Behavioural Stochastics**: Variable speed profiles (minimum-jerk with bell-shaped jitter), intermediate pauses, repeated adjustments, incomplete reaches, intention reversals, partial sensor occlusion, and Gaussian keypoint noise.

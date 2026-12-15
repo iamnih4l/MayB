@@ -12,7 +12,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import torch
 
-from src.collaboration.orchestrator import AuraOrchestrator
+from src.collaboration.orchestrator import MayBOrchestrator
 from src.common.config import PROJECT_ROOT, load_config
 from src.common.schemas import ACTION_LABELS, ActionLabel
 from src.evaluation.metrics import evaluate_predictions
@@ -78,8 +78,8 @@ def _predict_checkpoint_batch(
 
 def run_offline_evaluation(dataset_dir: Path | None = None) -> dict[str, Any]:
     ds = dataset_dir or (PROJECT_ROOT / "datasets" / "processed")
-    train = dict(np.load(ds / "aura_train.npz"))
-    test = dict(np.load(ds / "aura_test.npz"))
+    train = dict(np.load(ds / "mayb_train.npz"))
+    test = dict(np.load(ds / "mayb_test.npz"))
 
     x_test = test["X"].astype(np.float32)
     ya_test = test["y_action"].astype(np.int64)
@@ -168,7 +168,7 @@ def run_all_scenarios_benchmark(checkpoint_model: str = "st_transformer") -> dic
     """Run all 5 collaborative scenarios end-to-end in MuJoCo and collect robotics metrics."""
     cfg = load_config()
     ckpt = PROJECT_ROOT / "models" / "checkpoints" / f"{checkpoint_model}_best.pt"
-    orch = AuraOrchestrator(config=cfg, checkpoint_path=ckpt if ckpt.exists() else None)
+    orch = MayBOrchestrator(config=cfg, checkpoint_path=ckpt if ckpt.exists() else None)
 
     scenario_results: list[dict[str, Any]] = []
     for idx, (scen_id, meta) in enumerate(SCENARIO_CATALOG.items()):
@@ -265,7 +265,7 @@ def _generate_evaluation_plots(report: dict[str, Any], plot_dir: Path) -> None:
     ax.set_xticklabels(names, rotation=20, ha="right")
     ax.set_ylim(0.0, 1.05)
     ax.set_ylabel("Score")
-    ax.set_title("AURA Action & Object Anticipation Benchmark (Held-Out Actors)")
+    ax.set_title("MayB Action & Object Anticipation Benchmark (Held-Out Actors)")
     ax.grid(axis="y", alpha=0.25)
     ax.legend()
     fig.tight_layout()

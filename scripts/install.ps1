@@ -1,4 +1,4 @@
-# AURA Windows Installation & Setup Script
+# MayB Windows Installation & Setup Script
 $ErrorActionPreference = "Stop"
 
 Write-Host "Creating Python 3.12 virtual environment..."

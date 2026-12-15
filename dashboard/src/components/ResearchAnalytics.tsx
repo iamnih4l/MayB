@@ -36,8 +36,8 @@ export const ResearchAnalytics: React.FC<ResearchAnalyticsProps> = ({
 
   return (
     <div className="space-y-4">
-      <div className="aura-panel">
-        <div className="aura-panel-header">
+      <div className="mayb-panel">
+        <div className="mayb-panel-header">
           <div className="flex items-center gap-2">
             <BarChart3 className="h-4 w-4 text-sky-400" />
             <span className="text-xs font-semibold tracking-wide text-slate-200">
@@ -91,8 +91,8 @@ export const ResearchAnalytics: React.FC<ResearchAnalyticsProps> = ({
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {/* Ablation Studies */}
-        <div className="aura-panel">
-          <div className="aura-panel-header">
+        <div className="mayb-panel">
+          <div className="mayb-panel-header">
             <div className="flex items-center gap-2">
               <FlaskConical className="h-4 w-4 text-violet-400" />
               <span className="text-xs font-semibold tracking-wide text-slate-200">
@@ -125,8 +125,8 @@ export const ResearchAnalytics: React.FC<ResearchAnalyticsProps> = ({
         </div>
 
         {/* Anticipation Lead Time Breakdown */}
-        <div className="aura-panel">
-          <div className="aura-panel-header">
+        <div className="mayb-panel">
+          <div className="mayb-panel-header">
             <span className="text-xs font-semibold tracking-wide text-slate-200">
               EARLY ANTICIPATION BY LEAD TIME HORIZON
             </span>
@@ -157,8 +157,8 @@ export const ResearchAnalytics: React.FC<ResearchAnalyticsProps> = ({
       </div>
 
       {/* Closed-Loop 5-Scenario MuJoCo Benchmark */}
-      <div className="aura-panel">
-        <div className="aura-panel-header">
+      <div className="mayb-panel">
+        <div className="mayb-panel-header">
           <span className="text-xs font-semibold tracking-wide text-slate-200">
             CLOSED-LOOP MUJOCO 5-SCENARIO BENCHMARK
           </span>

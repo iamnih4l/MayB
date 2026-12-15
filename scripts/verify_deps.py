@@ -1,4 +1,4 @@
-"""Verify AURA runtime dependencies, model checkpoints, assets, and ROS 2 files."""
+"""Verify MayB runtime dependencies, model checkpoints, assets, and ROS 2 files."""
 
 from __future__ import annotations
 
@@ -41,11 +41,11 @@ def main() -> int:
             missing.append(pkg)
 
     required_paths = [
-        ROOT / "configs" / "aura_default.yaml",
+        ROOT / "configs" / "mayb_default.yaml",
         ROOT / "models" / "robots" / "franka_emika_panda" / "panda.xml",
         ROOT / "dashboard" / "dist" / "index.html",
-        ROOT / "ros2_ws" / "src" / "aura_interfaces" / "CMakeLists.txt",
-        ROOT / "ros2_ws" / "src" / "aura_bringup" / "launch" / "aura_sim.launch.py",
+        ROOT / "ros2_ws" / "src" / "mayb_interfaces" / "CMakeLists.txt",
+        ROOT / "ros2_ws" / "src" / "mayb_bringup" / "launch" / "mayb_sim.launch.py",
     ]
     for path in required_paths:
         if path.exists():

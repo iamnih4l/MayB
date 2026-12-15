@@ -63,7 +63,7 @@ def test_perception_and_sliding_window_pipeline() -> None:
     assert "blue_component" in dists
 
 
-def test_webcam_perception_projection_and_graceful_missing_camera() -> None:
+def test_webcam_perception_projection_and_graceful_missing_camera(monkeypatch) -> None:
     class _StubLm:
         def __init__(self, x: float, y: float, z: float, visibility: float = 0.9) -> None:
             self.x = x
@@ -95,5 +95,6 @@ def test_webcam_perception_projection_and_graceful_missing_camera() -> None:
 
     fb = src._fallback_observation(timestamp=0.25)
     assert fb["tracking_confidence"] < 0.35
+    monkeypatch.setattr(src, "_open_camera", lambda: None)
     assert src.start() is False
     assert src.last_error is not None

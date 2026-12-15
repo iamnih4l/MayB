@@ -1,6 +1,6 @@
 import React from "react";
 import { Pause, Play, RotateCcw, Sliders, StepForward } from "lucide-react";
-import { HealthInfo } from "@/types/aura";
+import { HealthInfo } from "@/types/mayb";
 
 interface ExperimentControlsProps {
   health: HealthInfo | null;
@@ -44,8 +44,8 @@ export const ExperimentControls: React.FC<ExperimentControlsProps> = ({
   const activeDesc = scenarios[selectedScenario]?.description ?? "";
 
   return (
-    <div className="aura-panel flex flex-col">
-      <div className="aura-panel-header">
+    <div className="mayb-panel flex flex-col">
+      <div className="mayb-panel-header">
         <div className="flex items-center gap-2">
           <Sliders className="h-4 w-4 text-slate-300" />
           <span className="text-xs font-semibold tracking-wide text-slate-200">
@@ -58,7 +58,7 @@ export const ExperimentControls: React.FC<ExperimentControlsProps> = ({
       <div className="space-y-3 p-3.5 text-xs">
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           <div className="sm:col-span-2">
-            <label className="aura-label mb-1 block">Collaborative Scenario</label>
+            <label className="mayb-label mb-1 block">Collaborative Scenario</label>
             <select
               value={selectedScenario}
               onChange={(e) => onScenarioChange(e.target.value)}
@@ -72,7 +72,7 @@ export const ExperimentControls: React.FC<ExperimentControlsProps> = ({
             </select>
           </div>
           <div>
-            <label className="aura-label mb-1 block">Test Actor Profile</label>
+            <label className="mayb-label mb-1 block">Test Actor Profile</label>
             <select
               value={selectedActor}
               onChange={(e) => onActorChange(e.target.value)}
@@ -124,7 +124,7 @@ export const ExperimentControls: React.FC<ExperimentControlsProps> = ({
           </button>
 
           <div className="ml-auto flex items-center gap-2">
-            <span className="aura-label">Model:</span>
+            <span className="mayb-label">Model:</span>
             <select
               value={health?.active_model ?? "st_transformer"}
               onChange={(e) => onModelChange(e.target.value)}
