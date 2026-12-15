@@ -15,7 +15,7 @@ const CAMERA_PRESETS: Record<
   CameraPreset,
   { label: string; theta: number; phi: number; radius: number; target: [number, number, number] }
 > = {
-  director: { label: "Director", theta: 0.92, phi: 1.0, radius: 1.98, target: [0.56, 0.68, 0.0] },
+  director: { label: "Director", theta: 0.78, phi: 1.06, radius: 2.08, target: [0.54, 0.60, 0.0] },
   human: { label: "Collaborator POV", theta: -0.42, phi: 1.06, radius: 1.48, target: [0.46, 0.56, 0.0] },
   workbench: { label: "Top-Down", theta: 1.57, phi: 0.28, radius: 1.65, target: [0.5, 0.45, 0.0] },
   robot: { label: "Panda Focus", theta: 2.35, phi: 0.98, radius: 1.42, target: [0.22, 0.66, 0.0] },
@@ -182,17 +182,17 @@ export const Workstation3D: React.FC<Workstation3DProps> = ({ frame, cinemaMode 
       roughness: 0.42,
       metalness: 0.52,
     });
-    const tableSlab = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.045, 1.16), tableTopMat);
-    tableSlab.position.set(0.48, 0.398, 0);
+    const tableSlab = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.036, 1.16), tableTopMat);
+    tableSlab.position.set(0.48, 0.402, 0);
     tableSlab.castShadow = true;
     tableSlab.receiveShadow = true;
     tableGroup.add(tableSlab);
 
-    const tableApron = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.04, 1.12), tableTrimMat);
-    tableApron.position.set(0.48, 0.365, 0);
+    const tableApron = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.022, 1.10), tableTrimMat);
+    tableApron.position.set(0.48, 0.376, 0);
     tableGroup.add(tableApron);
 
-    const legGeo = new THREE.CylinderGeometry(0.024, 0.022, 0.37, 14);
+    const legGeo = new THREE.CylinderGeometry(0.024, 0.022, 0.38, 14);
     [
       [0.06, -0.52],
       [0.9, -0.52],
@@ -200,7 +200,7 @@ export const Workstation3D: React.FC<Workstation3DProps> = ({ frame, cinemaMode 
       [0.9, 0.52],
     ].forEach(([lx, lz]) => {
       const leg = new THREE.Mesh(legGeo, tableTrimMat);
-      leg.position.set(lx, 0.185, lz);
+      leg.position.set(lx, 0.19, lz);
       leg.castShadow = true;
       leg.receiveShadow = true;
       tableGroup.add(leg);
@@ -308,7 +308,21 @@ export const Workstation3D: React.FC<Workstation3DProps> = ({ frame, cinemaMode 
       return m;
     });
 
-    // Gripper housing & fingers
+    // Gripper housing & fingers (mechanically connected from hand flange to ee_tcp)
+    const handHousing = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.026, 0.022, 1.0, 16),
+      robotLinkMat
+    );
+    handHousing.castShadow = true;
+    scene.add(handHousing);
+
+    const gripperRail = new THREE.Mesh(
+      new THREE.BoxGeometry(0.026, 0.024, 0.095),
+      robotJointMat
+    );
+    gripperRail.castShadow = true;
+    scene.add(gripperRail);
+
     const fingerMat = new THREE.MeshStandardMaterial({
       color: 0x94a3b8,
       metalness: 0.72,
@@ -317,10 +331,10 @@ export const Workstation3D: React.FC<Workstation3DProps> = ({ frame, cinemaMode 
     const fingerTipMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.8 });
     const buildFinger = () => {
       const g = new THREE.Group();
-      const body = new THREE.Mesh(new THREE.BoxGeometry(0.013, 0.044, 0.012), fingerMat);
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.013, 0.052, 0.012), fingerMat);
       body.castShadow = true;
-      const pad = new THREE.Mesh(new THREE.BoxGeometry(0.011, 0.016, 0.006), fingerTipMat);
-      pad.position.set(0, -0.016, 0);
+      const pad = new THREE.Mesh(new THREE.BoxGeometry(0.011, 0.018, 0.006), fingerTipMat);
+      pad.position.set(0, -0.019, 0);
       g.add(body, pad);
       return g;
     };
@@ -462,11 +476,28 @@ export const Workstation3D: React.FC<Workstation3DProps> = ({ frame, cinemaMode 
           }
         });
 
-        // Gripper opening
+        // Connected Gripper housing & opening
         const eeP = toThree(cur.scene.ee_pose.position);
-        const halfOpen = Math.max(0.008, cur.scene.gripper_opening * 0.5);
-        fingerLeft.position.set(eeP.x, eeP.y - 0.015, eeP.z - halfOpen);
-        fingerRight.position.set(eeP.x, eeP.y - 0.015, eeP.z + halfOpen);
+        const handRaw = lpos.hand;
+        const handP = handRaw ? toThree(handRaw) : eeP.clone().add(new THREE.Vector3(0, 0.1, 0));
+        const wristDir = new THREE.Vector3().subVectors(eeP, handP);
+        if (wristDir.lengthSq() < 1e-6) wristDir.set(0, -1, 0);
+        wristDir.normalize();
+
+        const railPos = eeP.clone().addScaledVector(wristDir, -0.042);
+        updateCylinderBetween(handHousing, handP, railPos);
+
+        const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), wristDir);
+        gripperRail.position.copy(railPos);
+        gripperRail.quaternion.copy(quat);
+
+        const lateral = new THREE.Vector3(0, 0, 1).applyQuaternion(quat);
+        const halfOpen = Math.max(0.01, cur.scene.gripper_opening * 0.5);
+        const fingerCenter = eeP.clone().addScaledVector(wristDir, -0.015);
+        fingerLeft.position.copy(fingerCenter).addScaledVector(lateral, -halfOpen);
+        fingerRight.position.copy(fingerCenter).addScaledVector(lateral, halfOpen);
+        fingerLeft.quaternion.copy(quat);
+        fingerRight.quaternion.copy(quat);
 
         // Status Halo color reflecting live safety / decision state
         const safety = cur.decision?.safety_status;

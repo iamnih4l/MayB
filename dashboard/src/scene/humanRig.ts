@@ -22,29 +22,41 @@ function toThree(pos: [number, number, number]): THREE.Vector3 {
   return new THREE.Vector3(pos[0], pos[2], -pos[1]);
 }
 
-function orientBetweenY(
+function orientSpanY(
   obj: THREE.Object3D,
   a: THREE.Vector3,
   b: THREE.Vector3,
   radiusScale = 1.0
-): number {
+): void {
   const diff = new THREE.Vector3().subVectors(b, a);
   const len = Math.max(diff.length(), 0.01);
   obj.position.copy(a).addScaledVector(diff, 0.5);
   obj.scale.set(radiusScale, len, radiusScale);
   obj.quaternion.setFromUnitVectors(UP, diff.normalize());
-  return len;
 }
 
-function makeCapsuleMesh(
+function makeCylinderMesh(
   radiusTop: number,
   radiusBot: number,
   height: number,
   mat: THREE.Material,
   radialSegs = 20
 ): THREE.Mesh {
-  const geo = new THREE.CylinderGeometry(radiusTop, radiusBot, height, radialSegs);
-  const mesh = new THREE.Mesh(geo, mat);
+  const mesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(radiusTop, radiusBot, height, radialSegs),
+    mat
+  );
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+function makeCapsule(
+  radius: number,
+  length: number,
+  mat: THREE.Material
+): THREE.Mesh {
+  const mesh = new THREE.Mesh(new THREE.CapsuleGeometry(radius, length, 8, 18), mat);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   return mesh;
@@ -71,39 +83,36 @@ function buildHandGroup(
   palmShadeMat: THREE.Material,
   sideSign: 1 | -1
 ): THREE.Group {
-  // Local +Y = forearm -> fingertips direction, local +Z = dorsal/back of hand
+  // Local +Y points away from wrist along hand reach, +Z points dorsal/up
   const g = new THREE.Group();
 
-  const wristBridge = new THREE.Mesh(new THREE.SphereGeometry(0.027, 14, 14), skinMat);
-  wristBridge.castShadow = true;
-  g.add(wristBridge);
+  const wristRound = new THREE.Mesh(new THREE.SphereGeometry(0.025, 14, 14), skinMat);
+  wristRound.castShadow = true;
+  g.add(wristRound);
 
-  const palm = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.076, 0.025), palmShadeMat);
-  palm.position.set(0, 0.038, 0);
+  // Rounded anatomical palm
+  const palm = new THREE.Mesh(new THREE.SphereGeometry(0.038, 18, 14), palmShadeMat);
+  palm.scale.set(0.92, 1.05, 0.34);
+  palm.position.set(0, 0.036, 0);
   palm.castShadow = true;
   palm.receiveShadow = true;
   g.add(palm);
 
-  const fingerOffsets = [-0.024, -0.008, 0.009, 0.024];
-  const fingerLengths = [0.056, 0.062, 0.058, 0.048];
+  const fingerOffsets = [-0.021, -0.007, 0.008, 0.021];
+  const fingerLengths = [0.038, 0.044, 0.041, 0.032];
   fingerOffsets.forEach((xOff, i) => {
     const fLen = fingerLengths[i];
-    const finger = makeCapsuleMesh(0.0068, 0.0082, fLen, skinMat, 10);
-    finger.position.set(xOff, 0.076 + fLen * 0.45, -0.006);
-    finger.rotation.x = -0.28; // natural relaxed slight curl
+    const finger = makeCapsule(0.0062, fLen, skinMat);
+    finger.position.set(xOff, 0.072 + fLen * 0.42, -0.006);
+    finger.rotation.x = -0.32;
     g.add(finger);
-
-    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.007, 10, 10), skinMat);
-    tip.position.set(xOff, 0.076 + fLen * 0.88, -0.013);
-    tip.castShadow = true;
-    g.add(tip);
   });
 
-  // Opposable thumb on medial/inner edge
-  const thumb = makeCapsuleMesh(0.008, 0.01, 0.048, skinMat, 10);
-  thumb.position.set(sideSign * 0.036, 0.036, -0.008);
-  thumb.rotation.z = -sideSign * 0.58;
-  thumb.rotation.x = -0.22;
+  // Opposable thumb on medial edge
+  const thumb = makeCapsule(0.0074, 0.028, skinMat);
+  thumb.position.set(sideSign * 0.033, 0.035, -0.008);
+  thumb.rotation.z = -sideSign * 0.62;
+  thumb.rotation.x = -0.25;
   g.add(thumb);
 
   return g;
@@ -115,201 +124,232 @@ export function createRealisticHumanRig(): HumanRigHandles {
   xrayGroup.visible = false;
   root.add(xrayGroup);
 
-  // Realistic materials
+  // Natural warm human skin & workshop apparel materials
   const skinMat = new THREE.MeshPhysicalMaterial({
-    color: 0xd9a282,
-    roughness: 0.54,
-    metalness: 0.02,
-    clearcoat: 0.08,
-    clearcoatRoughness: 0.65,
-    sheen: 0.28,
-    sheenColor: new THREE.Color(0xf6d1ba),
+    color: 0xdda584,
+    roughness: 0.56,
+    metalness: 0.01,
+    clearcoat: 0.06,
+    clearcoatRoughness: 0.7,
+    sheen: 0.25,
+    sheenColor: new THREE.Color(0xf5cfb6),
   });
   const palmShadeMat = new THREE.MeshPhysicalMaterial({
-    color: 0xcf9473,
-    roughness: 0.58,
-    metalness: 0.02,
+    color: 0xd49976,
+    roughness: 0.6,
+    metalness: 0.01,
     sheen: 0.2,
-    sheenColor: new THREE.Color(0xf0bfa4),
+    sheenColor: new THREE.Color(0xf0c1a5),
   });
   const hairMat = new THREE.MeshStandardMaterial({
-    color: 0x1c1512,
-    roughness: 0.86,
-    metalness: 0.05,
+    color: 0x1b1512,
+    roughness: 0.88,
+    metalness: 0.04,
   });
   const scleraMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.2 });
   const irisMat = new THREE.MeshStandardMaterial({ color: 0x261d17, roughness: 0.25 });
-  const lipMat = new THREE.MeshStandardMaterial({ color: 0xb57564, roughness: 0.55 });
+  const lipMat = new THREE.MeshStandardMaterial({ color: 0xb67665, roughness: 0.58 });
 
   const shirtMat = new THREE.MeshStandardMaterial({
     color: 0x243244,
-    roughness: 0.78,
-    metalness: 0.05,
-  });
-  const shirtAccentMat = new THREE.MeshStandardMaterial({
-    color: 0x334155,
-    roughness: 0.72,
-    metalness: 0.08,
-  });
-  const trouserMat = new THREE.MeshStandardMaterial({
-    color: 0x161c26,
     roughness: 0.82,
     metalness: 0.04,
   });
-  const stoolMat = new THREE.MeshStandardMaterial({
-    color: 0x1e2530,
-    roughness: 0.45,
-    metalness: 0.55,
+  const shirtTrimMat = new THREE.MeshStandardMaterial({
+    color: 0x334155,
+    roughness: 0.76,
+    metalness: 0.06,
   });
-  const stoolPadMat = new THREE.MeshStandardMaterial({
-    color: 0x111827,
+  const trouserMat = new THREE.MeshStandardMaterial({
+    color: 0x181f2a,
+    roughness: 0.86,
+    metalness: 0.03,
+  });
+  const shoeMat = new THREE.MeshStandardMaterial({
+    color: 0x0f141c,
     roughness: 0.7,
     metalness: 0.1,
   });
-
-  // --- Workshop Stool & Seated Lower Body (grounded at pelvis) ---
-  const lowerBodyGroup = new THREE.Group();
-  root.add(lowerBodyGroup);
-
-  const stoolCushion = makeCapsuleMesh(0.18, 0.19, 0.055, stoolPadMat, 24);
-  stoolCushion.position.set(0.02, -0.055, 0);
-  lowerBodyGroup.add(stoolCushion);
-
-  const stoolCol = makeCapsuleMesh(0.026, 0.03, 0.54, stoolMat, 16);
-  stoolCol.position.set(0.02, -0.34, 0);
-  lowerBodyGroup.add(stoolCol);
-
-  const stoolBase = makeCapsuleMesh(0.08, 0.22, 0.035, stoolMat, 20);
-  stoolBase.position.set(0.02, -0.60, 0);
-  lowerBodyGroup.add(stoolBase);
-
-  const pelvisMesh = new THREE.Mesh(new THREE.SphereGeometry(0.115, 18, 16), trouserMat);
-  pelvisMesh.scale.set(0.95, 0.78, 1.18);
-  pelvisMesh.castShadow = true;
-  lowerBodyGroup.add(pelvisMesh);
-
-  [-0.088, 0.088].forEach((zOff) => {
-    const thigh = makeCapsuleMesh(0.072, 0.058, 0.34, trouserMat, 16);
-    thigh.position.set(-0.15, -0.03, zOff);
-    thigh.rotation.z = Math.PI / 2 - 0.12;
-    lowerBodyGroup.add(thigh);
-
-    const shin = makeCapsuleMesh(0.055, 0.044, 0.42, trouserMat, 16);
-    shin.position.set(-0.29, -0.26, zOff);
-    lowerBodyGroup.add(shin);
+  const chairFrameMat = new THREE.MeshStandardMaterial({
+    color: 0x1f2733,
+    roughness: 0.45,
+    metalness: 0.6,
+  });
+  const chairPadMat = new THREE.MeshStandardMaterial({
+    color: 0x121822,
+    roughness: 0.72,
+    metalness: 0.08,
   });
 
-  // --- Torso Group (oriented by torso yaw & spine pitch) ---
+  // --- Ergonomic Lab Chair & Seated Lower Body (Grounded at Floor y = 0) ---
+  // Table spans x ∈ [0.02, 0.94], tabletop at y = 0.42 (underside y = 0.379).
+  // Seat cushion & knees sit strictly at y <= 0.325 and x >= 0.96 to avoid table collision.
+  const chairGroup = new THREE.Group();
+  root.add(chairGroup);
+
+  const seatCushion = makeCapsule(0.19, 0.02, chairPadMat);
+  seatCushion.scale.set(1.0, 0.25, 1.05);
+  seatCushion.position.set(0.0, 0.265, 0);
+  chairGroup.add(seatCushion);
+
+  const chairPost = makeCylinderMesh(0.024, 0.028, 0.24, chairFrameMat, 16);
+  chairPost.position.set(0.0, 0.13, 0);
+  chairGroup.add(chairPost);
+
+  const chairFoot = makeCylinderMesh(0.07, 0.22, 0.025, chairFrameMat, 20);
+  chairFoot.position.set(0.0, 0.013, 0);
+  chairGroup.add(chairFoot);
+
+  const backrestArm = makeCapsule(0.018, 0.32, chairFrameMat);
+  backrestArm.position.set(0.16, 0.40, 0);
+  backrestArm.rotation.z = -0.14;
+  chairGroup.add(backrestArm);
+
+  const backrestPad = makeCapsule(0.06, 0.18, chairPadMat);
+  backrestPad.scale.set(0.55, 1.0, 2.2);
+  backrestPad.position.set(0.17, 0.55, 0);
+  chairGroup.add(backrestPad);
+
+  // Seated hips & legs mounted directly on seat cushion (y = 0.29, completely clear of 0.42m tabletop)
+  const hipsMesh = new THREE.Mesh(new THREE.SphereGeometry(0.12, 20, 16), trouserMat);
+  hipsMesh.scale.set(0.95, 0.65, 1.25);
+  hipsMesh.position.set(-0.02, 0.305, 0);
+  hipsMesh.castShadow = true;
+  chairGroup.add(hipsMesh);
+
+  [-0.095, 0.095].forEach((zOff) => {
+    // Thigh stays strictly under y = 0.34 and behind/outside tabletop surface
+    const thigh = makeCapsule(0.052, 0.20, trouserMat);
+    thigh.position.set(-0.11, 0.285, zOff);
+    thigh.rotation.z = Math.PI / 2 - 0.12;
+    chairGroup.add(thigh);
+
+    // Knee & calf descend cleanly to studio floor outside table back edge (x ≈ 0.95)
+    const shin = makeCapsule(0.042, 0.20, trouserMat);
+    shin.position.set(-0.22, 0.155, zOff);
+    shin.rotation.z = -0.04;
+    chairGroup.add(shin);
+
+    const shoe = makeCapsule(0.035, 0.085, shoeMat);
+    shoe.scale.set(1.0, 0.85, 0.88);
+    shoe.position.set(-0.26, 0.028, zOff);
+    shoe.rotation.z = Math.PI / 2;
+    chairGroup.add(shoe);
+  });
+
+  // Lower lumbar bridge connecting seated hips (y=0.35) seamlessly up to chest/torso (y=0.86)
+  const lumbarBridge = makeCylinderMesh(0.105, 0.125, 1.0, shirtMat, 22);
+  root.add(lumbarBridge);
+
+  // --- Organic Contoured Upper Torso (Zero Flat Cylinder Caps) ---
   const torsoGroup = new THREE.Group();
   root.add(torsoGroup);
 
-  const abdomen = makeCapsuleMesh(0.118, 0.102, 0.21, shirtMat, 22);
-  abdomen.scale.set(1.18, 1.0, 0.72);
-  abdomen.position.set(0, -0.07, 0);
-  torsoGroup.add(abdomen);
+  const upperChest = new THREE.Mesh(new THREE.SphereGeometry(0.148, 26, 20), shirtMat);
+  upperChest.scale.set(1.22, 1.15, 0.72);
+  upperChest.castShadow = true;
+  upperChest.receiveShadow = true;
+  torsoGroup.add(upperChest);
 
-  const chest = makeCapsuleMesh(0.145, 0.122, 0.22, shirtMat, 24);
-  chest.scale.set(1.30, 1.0, 0.74);
-  chest.position.set(0, 0.06, 0);
-  torsoGroup.add(chest);
-
-  const collar = new THREE.Mesh(
-    new THREE.TorusGeometry(0.064, 0.015, 12, 24),
-    shirtAccentMat
+  const collarRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.062, 0.016, 12, 24),
+    shirtTrimMat
   );
-  collar.rotation.x = Math.PI / 2;
-  collar.position.set(0, 0.165, 0);
-  torsoGroup.add(collar);
+  collarRing.rotation.x = Math.PI / 2;
+  collarRing.position.set(0, 0.142, 0);
+  torsoGroup.add(collarRing);
 
-  // --- Neck bridge ---
-  const neckMesh = makeCapsuleMesh(0.046, 0.054, 1.0, skinMat, 16);
+  // Smooth collarbone / trapezius bridges connecting torso collar to each shoulder joint
+  const trapRight = makeCylinderMesh(0.048, 0.062, 1.0, shirtMat, 16);
+  const trapLeft = makeCylinderMesh(0.048, 0.062, 1.0, shirtMat, 16);
+  root.add(trapRight, trapLeft);
+
+  // --- Neck Bridge ---
+  const neckMesh = makeCylinderMesh(0.044, 0.052, 1.0, skinMat, 16);
   root.add(neckMesh);
 
-  // --- Anatomical Head Group (Local +Z = face front, +Y = top) ---
+  // --- Anatomical Head Group (Local +Z = face front, +Y = head top) ---
   const headGroup = new THREE.Group();
   root.add(headGroup);
 
-  const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.095, 26, 22), skinMat);
-  cranium.scale.set(0.86, 1.08, 0.96);
+  const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.092, 26, 22), skinMat);
+  cranium.scale.set(0.84, 1.06, 0.96);
   cranium.castShadow = true;
   cranium.receiveShadow = true;
   headGroup.add(cranium);
 
-  const jaw = new THREE.Mesh(new THREE.SphereGeometry(0.068, 20, 16), skinMat);
-  jaw.position.set(0, -0.042, 0.016);
-  jaw.scale.set(0.84, 0.85, 0.94);
+  const jaw = new THREE.Mesh(new THREE.SphereGeometry(0.064, 20, 16), skinMat);
+  jaw.position.set(0, -0.04, 0.014);
+  jaw.scale.set(0.82, 0.84, 0.92);
   jaw.castShadow = true;
   headGroup.add(jaw);
 
-  // Hair cap (crown + back + side temples)
+  // Hair cap cleanly seated over crown & nape
   const hairCrown = new THREE.Mesh(
-    new THREE.SphereGeometry(0.101, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.56),
+    new THREE.SphereGeometry(0.097, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.56),
     hairMat
   );
-  hairCrown.position.set(0, 0.012, -0.012);
-  hairCrown.scale.set(0.88, 1.04, 0.98);
+  hairCrown.position.set(0, 0.012, -0.01);
+  hairCrown.scale.set(0.86, 1.02, 0.98);
   hairCrown.rotation.x = -0.22;
   hairCrown.castShadow = true;
   headGroup.add(hairCrown);
 
-  const hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.093, 18, 14), hairMat);
-  hairBack.position.set(0, 0.005, -0.025);
-  hairBack.scale.set(0.86, 0.96, 0.85);
+  const hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.088, 18, 14), hairMat);
+  hairBack.position.set(0, 0.005, -0.022);
+  hairBack.scale.set(0.84, 0.92, 0.82);
   headGroup.add(hairBack);
 
-  // Ears
-  [-0.082, 0.082].forEach((xEar) => {
-    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.019, 10, 10), skinMat);
-    ear.position.set(xEar, -0.008, -0.004);
+  [-0.079, 0.079].forEach((xEar) => {
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 10), skinMat);
+    ear.position.set(xEar, -0.006, -0.004);
     ear.scale.set(0.45, 1.05, 0.72);
     headGroup.add(ear);
   });
 
-  // Nose, Eyes & Subtle Mouth
-  const nose = makeCapsuleMesh(0.008, 0.013, 0.032, skinMat, 10);
-  nose.position.set(0, -0.006, 0.089);
-  nose.rotation.x = -0.25;
+  const nose = makeCapsule(0.0085, 0.022, skinMat);
+  nose.position.set(0, -0.005, 0.087);
+  nose.rotation.x = -0.22;
   headGroup.add(nose);
 
-  [-0.03, 0.03].forEach((xEye) => {
-    const eyeWhite = new THREE.Mesh(new THREE.SphereGeometry(0.011, 12, 10), scleraMat);
-    eyeWhite.position.set(xEye, 0.016, 0.079);
-    eyeWhite.scale.set(1.15, 0.78, 0.65);
+  [-0.029, 0.029].forEach((xEye) => {
+    const eyeWhite = new THREE.Mesh(new THREE.SphereGeometry(0.01, 12, 10), scleraMat);
+    eyeWhite.position.set(xEye, 0.016, 0.078);
+    eyeWhite.scale.set(1.15, 0.76, 0.62);
     headGroup.add(eyeWhite);
 
-    const iris = new THREE.Mesh(new THREE.SphereGeometry(0.0062, 10, 10), irisMat);
-    iris.position.set(xEye, 0.016, 0.084);
+    const iris = new THREE.Mesh(new THREE.SphereGeometry(0.0058, 10, 10), irisMat);
+    iris.position.set(xEye, 0.016, 0.082);
     headGroup.add(iris);
 
-    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.005, 0.008), hairMat);
-    brow.position.set(xEye, 0.033, 0.081);
+    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.0045, 0.007), hairMat);
+    brow.position.set(xEye, 0.032, 0.08);
     headGroup.add(brow);
   });
 
-  const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.006, 0.01), lipMat);
-  mouth.position.set(0, -0.044, 0.079);
+  const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.0055, 0.008), lipMat);
+  mouth.position.set(0, -0.042, 0.076);
   headGroup.add(mouth);
 
-  // --- Deltoids, Sleeves, Upper Arms, Elbows, Forearms, Hands ---
-  const shoulderRight = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 16), shirtMat);
-  const shoulderLeft = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 16), shirtMat);
+  // --- Articulated Shoulders, Sleeves, Upper Arms, Elbows, Forearms, Hands ---
+  const shoulderRight = new THREE.Mesh(new THREE.SphereGeometry(0.056, 18, 16), shirtMat);
+  const shoulderLeft = new THREE.Mesh(new THREE.SphereGeometry(0.056, 18, 16), shirtMat);
   shoulderRight.castShadow = true;
   shoulderLeft.castShadow = true;
   root.add(shoulderRight, shoulderLeft);
 
   const createUpperArmGroup = () => {
-    // Unit-Y group: 0..0.5 sleeve, 0.5..1.0 skin bicep
     const g = new THREE.Group();
-    const sleeve = makeCapsuleMesh(0.049, 0.052, 0.48, shirtMat, 16);
-    sleeve.position.y = -0.25;
+    const sleeve = makeCylinderMesh(0.049, 0.054, 0.44, shirtMat, 18);
+    sleeve.position.y = -0.26;
     g.add(sleeve);
 
-    const sleeveTrim = makeCapsuleMesh(0.046, 0.049, 0.04, shirtAccentMat, 16);
-    sleeveTrim.position.y = -0.01;
-    g.add(sleeveTrim);
+    const sleeveCuff = makeCylinderMesh(0.05, 0.05, 0.045, shirtTrimMat, 18);
+    sleeveCuff.position.y = -0.03;
+    g.add(sleeveCuff);
 
-    const armSkin = makeCapsuleMesh(0.036, 0.043, 0.52, skinMat, 16);
-    armSkin.position.y = 0.25;
+    const armSkin = makeCylinderMesh(0.036, 0.044, 0.56, skinMat, 18);
+    armSkin.position.y = 0.22;
     g.add(armSkin);
 
     return g;
@@ -325,20 +365,26 @@ export function createRealisticHumanRig(): HumanRigHandles {
   elbowLeft.castShadow = true;
   root.add(elbowRight, elbowLeft);
 
-  const forearmRight = makeCapsuleMesh(0.028, 0.035, 1.0, skinMat, 16);
-  const forearmLeft = makeCapsuleMesh(0.028, 0.035, 1.0, skinMat, 16);
+  const forearmRight = makeCylinderMesh(0.027, 0.035, 1.0, skinMat, 16);
+  const forearmLeft = makeCylinderMesh(0.027, 0.035, 1.0, skinMat, 16);
   root.add(forearmRight, forearmLeft);
 
   const handRight = buildHandGroup(skinMat, palmShadeMat, -1);
   const handLeft = buildHandGroup(skinMat, palmShadeMat, 1);
   root.add(handRight, handLeft);
 
-  // --- Optional X-Ray Kinematic Overlay (Off by default for movie look) ---
-  const xrayJointMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+  // --- Optional X-Ray Kinematic Overlay ---
+  const xrayJointMat = new THREE.MeshBasicMaterial({
+    color: 0xfbbf24,
+    depthTest: false,
+    transparent: true,
+    opacity: 0.92,
+  });
   const xrayLineMat = new THREE.LineBasicMaterial({
     color: 0x38bdf8,
     transparent: true,
-    opacity: 0.7,
+    opacity: 0.85,
+    depthTest: false,
   });
   const xrayJointKeys = [
     "pelvis",
@@ -354,6 +400,7 @@ export function createRealisticHumanRig(): HumanRigHandles {
   const xraySpheres: Record<string, THREE.Mesh> = {};
   xrayJointKeys.forEach((k) => {
     const m = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 10), xrayJointMat);
+    m.renderOrder = 20;
     xrayGroup.add(m);
     xraySpheres[k] = m;
   });
@@ -362,6 +409,7 @@ export function createRealisticHumanRig(): HumanRigHandles {
     new THREE.Vector3(),
   ]);
   const gazeLine = new THREE.Line(gazeGeom, xrayLineMat);
+  gazeLine.renderOrder = 20;
   xrayGroup.add(gazeLine);
 
   const update = (
@@ -387,56 +435,67 @@ export function createRealisticHumanRig(): HumanRigHandles {
     const lEl = toThree(keypoints.left_elbow ?? [0.94, -0.24, 0.72]);
     const lWr = toThree(keypoints.left_wrist ?? [0.82, -0.2, 0.68]);
 
-    // Grounded stool & pelvis
-    lowerBodyGroup.position.copy(pelvis);
+    // Grounded seat behind table edge (table back edge at x = 0.94; seat centered at x >= 1.16)
+    const seatX = Math.max(pelvis.x + 0.11, 1.16);
+    chairGroup.position.set(seatX, 0.0, pelvis.z);
 
     // Gaze direction in Three.js world space
     const gazeDir = toThree([orientation.gaze_x, orientation.gaze_y, orientation.gaze_z]);
     if (gazeDir.lengthSq() < 1e-5) {
-      gazeDir.set(-1, -0.2, 0);
+      gazeDir.set(-1, -0.25, 0);
     }
     gazeDir.normalize();
 
-    // Torso sits cleanly between pelvis and neck base, rotated gently toward shoulder span & gaze
+    // Chest orientation smoothly tracks shoulders & gaze horizontal facing
     const shoulderSpan = new THREE.Vector3().subVectors(lSh, rSh);
     const chestForward = new THREE.Vector3().crossVectors(UP, shoulderSpan).normalize();
     if (chestForward.dot(new THREE.Vector3(-1, 0, 0)) < 0) {
       chestForward.negate();
     }
-    const torsoMid = new THREE.Vector3().lerpVectors(pelvis, torso, 0.65);
-    torsoGroup.position.copy(torsoMid);
+    const gazeHoriz = new THREE.Vector3(gazeDir.x, 0, gazeDir.z);
+    if (gazeHoriz.lengthSq() > 1e-5) gazeHoriz.normalize();
+    else gazeHoriz.set(-1, 0, 0);
+
+    const chestHoriz = chestForward.clone().multiplyScalar(0.65).addScaledVector(gazeHoriz, 0.35);
+    const hipOrigin = new THREE.Vector3(seatX - 0.02, 0.325, pelvis.z);
+    const chestCenter = torso.clone().add(new THREE.Vector3(0, -0.04, 0));
     const spineDir = new THREE.Vector3().subVectors(torso, pelvis).normalize();
-    const chestHoriz = chestForward.clone().multiplyScalar(0.65).addScaledVector(
-      new THREE.Vector3(gazeDir.x, 0, gazeDir.z).normalize(),
-      0.35
-    );
+
+    // Smooth lumbar/waist connecting seated hips to upper chest
+    orientSpanY(lumbarBridge, hipOrigin, chestCenter, 1.0);
+    lumbarBridge.scale.set(0.88, lumbarBridge.scale.y, 1.12);
+
+    torsoGroup.position.copy(chestCenter);
     torsoGroup.quaternion.copy(makeBasisQuaternion(chestHoriz.normalize(), spineDir));
 
-    // Neck bridging upper torso collar to head
-    const collarPos = torso.clone().add(new THREE.Vector3(0, 0.04, 0));
-    orientBetweenY(neckMesh, collarPos, head.clone().add(new THREE.Vector3(0, -0.02, 0)));
+    // Shoulder trapezius bridges
+    const collarCenter = torso.clone().add(new THREE.Vector3(0, 0.06, 0));
+    orientSpanY(trapRight, collarCenter, rSh);
+    orientSpanY(trapLeft, collarCenter, lSh);
 
-    // Head looking along true human gaze
+    // Neck & Head (clamp downward gaze pitch subtly for natural posture)
+    orientSpanY(neckMesh, torso.clone().add(new THREE.Vector3(0, 0.04, 0)), head);
+    const naturalHeadForward = gazeDir.clone();
+    naturalHeadForward.y = Math.max(-0.55, Math.min(0.35, naturalHeadForward.y));
     headGroup.position.copy(head);
-    headGroup.quaternion.copy(makeBasisQuaternion(gazeDir, UP));
+    headGroup.quaternion.copy(makeBasisQuaternion(naturalHeadForward.normalize(), UP));
 
     // Shoulders, upper arms, elbows, forearms
     shoulderRight.position.copy(rSh);
     shoulderLeft.position.copy(lSh);
-    orientBetweenY(upperArmRight, rSh, rEl);
-    orientBetweenY(upperArmLeft, lSh, lEl);
+    orientSpanY(upperArmRight, rSh, rEl);
+    orientSpanY(upperArmLeft, lSh, lEl);
     elbowRight.position.copy(rEl);
     elbowLeft.position.copy(lEl);
-    orientBetweenY(forearmRight, rEl, rWr);
-    orientBetweenY(forearmLeft, lEl, lWr);
+    orientSpanY(forearmRight, rEl, rWr);
+    orientSpanY(forearmLeft, lEl, lWr);
 
-    // Hands aligned continuously with forearm extension
+    // Hands aligned along forearm reach vector
     const orientHand = (hand: THREE.Group, elbow: THREE.Vector3, wrist: THREE.Vector3) => {
       hand.position.copy(wrist);
       const foreDir = new THREE.Vector3().subVectors(wrist, elbow);
       if (foreDir.lengthSq() < 1e-6) foreDir.set(-1, -0.2, 0);
       foreDir.normalize();
-      // +Y along forearm, +Z dorsal/up
       const colY = foreDir;
       let colX = new THREE.Vector3().crossVectors(colY, UP);
       if (colX.lengthSq() < 1e-5) colX = new THREE.Vector3(0, 0, 1);
@@ -447,12 +506,12 @@ export function createRealisticHumanRig(): HumanRigHandles {
     orientHand(handRight, rEl, rWr);
     orientHand(handLeft, lEl, lWr);
 
-    // Optional X-ray markers
     if (showXray) {
       xrayJointKeys.forEach((k) => {
         if (keypoints[k]) xraySpheres[k].position.copy(toThree(keypoints[k]));
       });
-      gazeGeom.setFromPoints([head, head.clone().addScaledVector(gazeDir, 0.75)]);
+      const eyeStart = head.clone().addScaledVector(gazeDir, 0.085);
+      gazeGeom.setFromPoints([eyeStart, eyeStart.clone().addScaledVector(gazeDir, 0.72)]);
     }
   };
 
