@@ -83,6 +83,13 @@ class SafetySupervisor:
         self._prev_cmd_qvel = np.zeros(7, dtype=np.float64)
         self._last_violation_reasons = []
 
+    def sync_commanded_velocity(self, qvel: Sequence[float] | None = None) -> None:
+        """Synchronize internal velocity reference after simulator resets or mode switches."""
+        if qvel is None:
+            self._prev_cmd_qvel = np.zeros(7, dtype=np.float64)
+        else:
+            self._prev_cmd_qvel = np.asarray(qvel, dtype=np.float64).copy()
+
     def compute_human_robot_distance(self, scene: SceneState, human: HumanState) -> float:
         """Compute minimum Euclidean distance between robot link/EE points and human upper-body keypoints."""
         robot_pts = [np.asarray(scene.ee_pose.position, dtype=np.float64)]
@@ -173,6 +180,13 @@ class SafetySupervisor:
                     extra={"extra_fields": {"violations": violations, "human_sep": human_sep}},
                 )
             self._last_violation_reasons = list(violations)
+            # Physically safe_filtered_step freezes the actuators (actual command step = 0).
+            # Decay _prev_cmd_qvel within braking deceleration limits toward zero so a halt
+            # does not remain permanently latched by stale pre-stop velocity.
+            brake_step = self.max_jacc * 1.5 * dt_safe
+            self._prev_cmd_qvel = np.sign(self._prev_cmd_qvel) * np.maximum(
+                0.0, np.abs(self._prev_cmd_qvel) - brake_step
+            )
             recommended = "estop_halt" if self.estop_active else "hold_and_retract_to_home"
         else:
             self._last_violation_reasons = []

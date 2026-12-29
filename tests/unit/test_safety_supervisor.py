@@ -108,3 +108,24 @@ def test_safety_estop_blocks_and_recovers_only_when_clear() -> None:
     assert sup.reset_estop(scene_far, human_far) is True
     step = sup.compute_recovery_step(np.array(scene_far.robot_qpos), dt=0.05)
     assert step.shape == (7,)
+
+
+def test_safety_halt_decelerates_velocity_ref_without_latching_abort() -> None:
+    sup = SafetySupervisor()
+    scene = _make_scene()
+    human_far = _make_human()
+    sup.sync_commanded_velocity([1.6, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+
+    # Proximity hazard freezes robot; holding at qpos must smoothly decay _prev_cmd_qvel
+    # so once hazard clears the robot is never permanently latched in joint_acceleration_limit_exceeded.
+    human_close_scene = _make_scene(min_dist=0.15)
+    human_close = _make_human(right_wrist=[0.46, 0.0, 0.62])
+    r1 = sup.validate_command(human_close_scene, human_close, scene.robot_qpos, dt=0.05)
+    assert r1.is_safe is False
+
+    for _ in range(4):
+        r = sup.validate_command(scene, human_far, scene.robot_qpos, dt=0.05)
+        if r.is_safe:
+            break
+    assert r.is_safe is True
+    assert r.violations == []

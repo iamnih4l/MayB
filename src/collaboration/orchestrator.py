@@ -113,7 +113,9 @@ class MayBOrchestrator:
             self.decision_engine.reset()
             self._traj_queue.clear()
             self._planner_status = "idle"
-            self._prev_q_cmd_vel = np.zeros(7, dtype=np.float64)
+            qvel_now = self.sim.get_arm_qvel()
+            self._prev_q_cmd_vel = qvel_now.copy()
+            self.safety.sync_commanded_velocity(qvel_now)
             self.sim.set_human_holding(None)
             if not self.safety.estop_active:
                 self.status = "running"
@@ -200,9 +202,6 @@ class MayBOrchestrator:
                 traj = self.sim.plan_to_pose(pre_pos, dt=self.dt)
                 if traj.success:
                     self._enqueue_trajectory(traj.waypoints)
-                    qvel_now = self.sim.get_arm_qvel()
-                    self._prev_q_cmd_vel = qvel_now.copy()
-                    self.safety._prev_cmd_qvel = qvel_now.copy()
                     self._planner_status = f"replanned:{traj.planner_name}"
                     self.decision_engine.task_state = RobotTaskState.MOVING_TO_PREGRASP
                     self._gripper_open = True
@@ -247,8 +246,6 @@ class MayBOrchestrator:
 
             elif state == RobotTaskState.GRASPING and target != ObjectTarget.NONE:
                 grasped = self.sim.try_grasp_object(target.value)
-                self.safety._prev_cmd_qvel = np.zeros(7, dtype=np.float64)
-                self._prev_q_cmd_vel = np.zeros(7, dtype=np.float64)
                 if grasped:
                     self._gripper_open = False
                     handover = np.asarray(
@@ -351,6 +348,9 @@ class MayBOrchestrator:
 
         # 4. Propose velocity-and-acceleration-smoothed target & validate independently with SafetySupervisor
         q_curr = np.asarray(scene_before.robot_qpos, dtype=np.float64)
+        had_traj_before = bool(self._traj_queue) and not self.safety.estop_active
+        q_wp_before = self._traj_queue[0].copy() if had_traj_before else None
+
         if self.safety.estop_active:
             q_raw_target = q_curr.copy()
         elif self._traj_queue:
@@ -360,13 +360,15 @@ class MayBOrchestrator:
         else:
             q_raw_target = q_curr.copy()
 
-        # Ramp target smoothly inside actuator acceleration & velocity limits before safety check
+        # Ramp target smoothly relative to SafetySupervisor's commanded velocity reference so normal
+        # planning, transitions, and slow-zone braking never violate acceleration invariants.
         if self.safety.estop_active:
             q_desired = q_curr.copy()
         else:
+            vel_ref = self.safety._prev_cmd_qvel
             raw_vel = (q_raw_target - q_curr) / max(self.dt, 1e-4)
-            max_dv = self.safety.max_jacc * self.dt * 1.1
-            ramped_vel = np.clip(raw_vel, self._prev_q_cmd_vel - max_dv, self._prev_q_cmd_vel + max_dv)
+            max_dv = self.safety.max_jacc * self.dt * 0.85
+            ramped_vel = np.clip(raw_vel, vel_ref - max_dv, vel_ref + max_dv)
             ramped_vel = np.clip(ramped_vel, -self.safety.max_jvel * 0.78, self.safety.max_jvel * 0.78)
             q_desired = q_curr + ramped_vel * self.dt
 
@@ -401,38 +403,32 @@ class MayBOrchestrator:
         )
 
         if advance_sim:
+            queue_ref_before = list(self._traj_queue)
             self._handle_state_transitions(decision, scene_before, human_state)
-            if self._traj_queue and safety_res.is_safe and not safety_res.estop_active:
-                q_wp = self._traj_queue[0]
-                raw_vel = (q_wp - q_curr) / max(self.dt, 1e-4)
-                max_dv = self.safety.max_jacc * self.dt * 1.1
-                ramped_vel = np.clip(raw_vel, self._prev_q_cmd_vel - max_dv, self._prev_q_cmd_vel + max_dv)
-                ramped_vel = np.clip(ramped_vel, -self.safety.max_jvel * 0.78, self.safety.max_jvel * 0.78)
-                q_step_target = q_curr + ramped_vel * self.dt
-                q_cmd = self.safety.safe_filtered_step(q_curr, q_step_target, safety_res, dt=self.dt)
-                self._prev_q_cmd_vel = (q_cmd - q_curr) / max(self.dt, 1e-4)
-                if float(np.max(np.abs(q_wp - q_cmd))) < 0.055 or safety_res.speed_scale >= 0.95:
-                    self._traj_queue.popleft()
-            elif self.decision_engine.task_state == RobotTaskState.RECOVERING and safety_res.is_safe and not safety_res.estop_active:
-                q_rec = self.safety.compute_recovery_step(q_curr, dt=self.dt)
-                raw_vel = (q_rec - q_curr) / max(self.dt, 1e-4)
-                max_dv = self.safety.max_jacc * self.dt * 0.95
-                ramped_vel = np.clip(raw_vel, self._prev_q_cmd_vel - max_dv, self._prev_q_cmd_vel + max_dv)
-                q_cmd = q_curr + ramped_vel * self.dt
-                self._prev_q_cmd_vel = (q_cmd - q_curr) / max(self.dt, 1e-4)
-                if float(np.linalg.norm(q_cmd - PANDA_HOME_QPOS)) < 0.08:
-                    self.decision_engine.task_state = RobotTaskState.IDLE
-            elif not safety_res.is_safe and not safety_res.estop_active:
-                q_cmd = q_curr.copy()
-                self._prev_q_cmd_vel = np.zeros(7, dtype=np.float64)
+            queue_unchanged = (
+                had_traj_before
+                and len(self._traj_queue) == len(queue_ref_before)
+                and bool(self._traj_queue)
+                and np.array_equal(self._traj_queue[0], q_wp_before)
+            )
+            if safety_res.is_safe and not safety_res.estop_active:
+                q_cmd = self.safety.safe_filtered_step(q_curr, q_desired, safety_res, dt=self.dt)
+                self._prev_q_cmd_vel = self.safety._prev_cmd_qvel.copy()
+                if queue_unchanged and self._traj_queue:
+                    if float(np.max(np.abs(q_wp_before - q_cmd))) < 0.055 or safety_res.speed_scale >= 0.95:
+                        self._traj_queue.popleft()
+                if self.decision_engine.task_state == RobotTaskState.RECOVERING:
+                    if float(np.linalg.norm(q_cmd - PANDA_HOME_QPOS)) < 0.08:
+                        self.decision_engine.task_state = RobotTaskState.IDLE
             else:
                 q_cmd = q_curr.copy()
-                self._prev_q_cmd_vel = np.zeros(7, dtype=np.float64)
+                self._prev_q_cmd_vel = self.safety._prev_cmd_qvel.copy()
 
             self.sim.set_robot_command(q_cmd, gripper_open=self._gripper_open)
             scene_after = self.sim.step_physics()
         else:
             scene_after = scene_before
+            self._prev_q_cmd_vel = self.safety._prev_cmd_qvel.copy()
 
         # 6. Record strict post-hoc metrics against Ground Truth (never leaked upstream)
         self._update_metrics(prediction, decision, safety_res, gt)

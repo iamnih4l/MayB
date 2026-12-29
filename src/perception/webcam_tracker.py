@@ -619,7 +619,7 @@ class WebcamPerceptionSource:
             hx = 0.5 * (float(active_hand_lms[0].x) + float(active_hand_lms[9].x))
             hy = 0.5 * (float(active_hand_lms[0].y) + float(active_hand_lms[9].y))
             aim_wy = float(np.clip((0.5 - hx) * 1.35, -0.34, 0.36))
-            aim_wx = float(np.clip(0.76 - max(0.0, 0.72 - hy) * 0.25, 0.62, 0.80))
+            aim_wx = float(np.clip(0.78 - max(0.0, 0.72 - hy) * 0.14, 0.72, 0.82))
             if rw_raw[0] >= lw_raw[0]:
                 rw_raw = np.array([aim_wx, aim_wy, 0.62], dtype=np.float64)
                 rw_vis = max(rw_vis, 0.92)
